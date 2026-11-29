@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reino dos Grimórios — Protótipo</title>
+<style>
+:root{--gold:#e6c36a;--panel:#171b24;--line:#41495b;--text:#f2ead7}
+*{box-sizing:border-box} body{margin:0;background:#10141b;color:var(--text);font-family:system-ui,Arial;overflow:hidden}
+#app{height:100dvh;display:flex;flex-direction:column}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 12px;background:#171b24;border-bottom:1px solid var(--line);font-size:13px}
+.brand{font-weight:900;color:var(--gold);letter-spacing:.5px}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat b{color:#fff}
+#stage{position:relative;flex:1;min-height:0;background:#253b2b;display:grid;place-items:center}
+canvas{width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+#hint{position:absolute;top:9px;left:9px;background:#10141bd9;border:1px solid #56604e;border-radius:8px;padding:7px 9px;font-size:11px;pointer-events:none}
+#side{position:absolute;right:9px;top:9px;display:flex;flex-direction:column;gap:6px}
+button{border:1px solid #76643d;background:#292b32;color:var(--text);border-radius:8px;padding:9px 11px;font-weight:700}
+button:active{transform:scale(.97);background:#45402e}
+#bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:#171b24;border-top:1px solid var(--line)}
+#log{font-size:11px;color:#c9c3b5;min-width:0;flex:1;line-height:1.3}
+#actions{display:flex;gap:6px}
+#mobile{display:none;position:absolute;bottom:14px;left:14px;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px 42px;gap:3px;opacity:.9}
+#mobile button{padding:0;font-size:18px;background:#171b24dd}
+#modal{position:absolute;inset:0;background:#070a10d9;display:grid;place-items:center;padding:18px}
+.card{max-width:430px;width:100%;background:#1b202b;border:1px solid #7d6a42;border-radius:14px;padding:20px;text-align:center;box-shadow:0 15px 50px #0009}
+.card h1{color:var(--gold);margin:0 0 8px;font-size:24px}.card p{color:#d6d0c4;line-height:1.45}
+#book{font-size:45px;margin:8px}
+.small{font-size:11px;color:#aaa}
+#characterPanel button{margin:3px;padding:7px 9px;font-size:12px}
+@media(max-width:650px){#actions{flex-wrap:wrap;justify-content:flex-end}#actions button{font-size:10px;padding:7px}header{align-items:flex-start}.stats{gap:5px 9px}.stat{font-size:11px}#mobile{display:grid}#bottom{padding:6px}#actions button{padding:8px;font-size:11px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div><div class="brand">✦ REINO DOS GRIMÓRIOS</div><div class="small">Protótipo jogável • Capítulo 1: A Floresta Antiga</div></div>
+ <div class="stats"><span class="stat">Nível <b id="level">1</b></span><span class="stat">XP <b id="xp">0/30</b></span><span class="stat">Vida <b id="hp">100/100</b></span><span class="stat">Mana <b id="mp">50/50</b></span></div>
+</header>
+<div id="stage">
+ <canvas id="game"></canvas>
+ <div id="hint">WASD / setas para andar • toque no mapa para mover<br>Chegue perto dos moradores e pressione E para conversar</div>
+ <div id="side"><button id="bookBtn">📖 Grimório</button><button id="spellBtn">✦ Magia (Espaço)</button></div>
+ <div id="mobile">
+  <div></div><button data-move="up">▲</button><div></div>
+  <button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button>
+ </div>
+ <div id="shopPanel" style="display:none;position:absolute;inset:5%;z-index:6;background:#111923f5;border:1px solid #9a804b;border-radius:13px;padding:14px;overflow:auto;max-width:600px;margin:auto;max-height:90%">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#e6c36a">🛒 LOJA ARCANA</b><button id="closeShop">✕</button></div>
+  <p style="font-size:12px;color:#c9c3b5">Itens de aprimoramento com efeito temporário. Os preços e o checkout serão definidos quando a loja estiver conectada ao servidor.</p>
+  <div id="shopContent" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px"></div>
+  <p style="font-size:11px;color:#aaa;margin-top:10px">Demonstração: nenhum pagamento real é processado nesta versão.</p>
+ </div>
+ <div id="characterPanel" style="display:none;position:absolute;inset:5%;z-index:5;background:#111923f2;border:1px solid #9a804b;border-radius:13px;padding:14px;overflow:auto;max-width:560px;margin:auto;max-height:90%">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:#e6c36a">🎒 PERSONAGEM & GRIMÓRIO</b><button id="closeCharacter">✕</button></div>
+  <div id="characterContent" style="font-size:13px;line-height:1.5;margin-top:10px"></div>
+ </div>
+ <div id="modal">
+  <div class="card">
+   <div id="book">📖</div><h1>Seu destino começa aqui</h1>
+   <p>Você chegou à Floresta Antiga. Um grimório escolheu você. Explore, enfrente criaturas e descubra o poder que existe dentro das páginas.</p>
+   <p><b id="magicName" style="color:#e6c36a">Sorteando grimório…</b></p>
+   <button id="start">Entrar no reino</button>
+   <div class="small" style="margin-top:10px">Este é um protótipo local. O multiplayer online será conectado numa próxima etapa.</div>
+  </div>
+ </div>
+</div>
+<div id="bottom">
+ <div id="log">Você chegou a Astéria. Explore a praça e converse com os moradores usando E.</div>
+ <div id="actions"><button id="potion">🧪 Poção</button><button id="attack">⚔️ Atacar</button><button id="characterBtn">🎒 Personagem</button><button id="shopBtn">🛒 Loja</button></div>
+</div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let W=900,H=600,started=false,last=0,keys={},target=null,attackFlash=0;
+const tile=40,world={w:1400,h:1000};
+const grimoires=[
+ ['🔥 Grimório das Chamas','Bola de fogo','fire'],['💧 Grimório das Marés','Lança d’água','water'],
+ ['🌪️ Grimório dos Ventos','Corte de vento','wind'],['🌿 Grimório da Natureza','Raízes prendentes','nature'],
+ ['⚡ Grimório do Trovão','Raio arcano','lightning'],['🌑 Grimório das Sombras','Pulso sombrio','shadow']
+];
+const chosen=grimoires[Math.floor(Math.random()*grimoires.length)];
+const rarityRoll=Math.random();
+const rarity=rarityRoll<.60?'Comum':rarityRoll<.86?'Incomum':rarityRoll<.97?'Raro':'Lendário';
+const rarityColor={Comum:'#c8c8c8',Incomum:'#70cf83',Raro:'#6db7ff',Lendário:'#d7a0ff'}[rarity];
+let gold=25,magicXP=0,magicLevel=1,weapon='Adaga de Aprendiz',armor='Túnica de Noviço';
+let inventory=['Poção pequena','Poção pequena'];
+let gearStats={weapon:2,armor:1};
+const shopItems=[
+ {id:'xp',icon:'✨',name:'Poção de Experiência',effect:'+30% de experiência recebida',detail:'Aumenta em 30% o XP ganho ao derrotar monstros.',duration:'Duração a definir'},
+ {id:'drop',icon:'💎',name:'Poção de Drops',effect:'+30% de chance de drop',detail:'Aumenta em 30% a chance de encontrar itens em monstros.',duration:'Duração a definir'},
+ {id:'mana',icon:'🔮',name:'Poção de Mana',effect:'+30% de regeneração de mana',detail:'Acelera em 30% a regeneração natural de mana.',duration:'Duração a definir'}
+];
+let boosts={xp:0,drop:0,mana:0};
+
+$('magicName').textContent=chosen[0]+' • '+rarity;
+let player={x:world.w/2,y:world.h/2,hp:100,mp:50,xp:0,level:1,potions:2,dir:{x:0,y:1}};
+let monsters=[];
+for(let i=0;i<17;i++) monsters.push({x:180+Math.random()*1040,y:130+Math.random()*740,hp:35,max:35,alive:true,hit:0,phase:Math.random()*6});
+function resize(){const r=canvas.getBoundingClientRect();const d=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*d);canvas.height=Math.floor(r.height*d);W=canvas.width;H=canvas.height}
+new ResizeObserver(resize).observe(canvas);resize();
+function log(t){$('log').textContent=t}
+function updateUI(){$('level').textContent=player.level;$('xp').textContent=player.xp+'/'+(player.level*30);$('hp').textContent=Math.max(0,Math.ceil(player.hp))+'/100';$('mp').textContent=Math.ceil(player.mp)+'/50'}
+function renderCharacter(){
+ const next=magicLevel*20;
+ $('characterContent').innerHTML=
+ '<section style="border:1px solid #454b59;border-radius:9px;padding:10px;margin-bottom:9px">'+
+ '<b style="color:#e6c36a">📖 Grimório</b><br><span style="font-size:17px">'+chosen[0]+'</span><br>'+
+ '<b style="color:'+rarityColor+'">'+rarity+'</b> • Nível mágico '+magicLevel+' • Maestria '+magicXP+'/'+next+' XP<br>'+
+ 'Habilidade: '+chosen[1]+'<br><button id="upgradeMagic">✨ Evoluir grimório (30 Gold)</button></section>'+
+ '<section style="border:1px solid #454b59;border-radius:9px;padding:10px;margin-bottom:9px"><b style="color:#e6c36a">🛡️ Equipamentos</b><br>'+
+ 'Arma: '+weapon+' (+'+gearStats.weapon+' ataque)<br>Armadura: '+armor+' (+'+gearStats.armor+' defesa)<br>'+
+ '<button id="buySword">Comprar espada (20 Gold)</button><button id="buyArmor">Comprar armadura (20 Gold)</button></section>'+
+ '<section style="border:1px solid #454b59;border-radius:9px;padding:10px"><b style="color:#e6c36a">🎒 Bolsa</b><br>'+
+ 'Gold: <b style="color:#f1d078">'+gold+'</b><br>Itens: '+(inventory.length?inventory.join(', '):'vazia')+'</section>';
+ const up=$('upgradeMagic'); if(up)up.onclick=()=>{if(gold<30){log('Você precisa de 30 Gold para evoluir o grimório.');return}gold-=30;magicLevel++;magicXP=0;log('Seu grimório evoluiu para o nível '+magicLevel+'!');renderCharacter()};
+ const sw=$('buySword');if(sw)sw.onclick=()=>{if(gold<20){log('Gold insuficiente.');return}gold-=20;weapon='Espada de Ferro';gearStats.weapon=5;log('Você equipou a Espada de Ferro!');renderCharacter()};
+ const ar=$('buyArmor');if(ar)ar.onclick=()=>{if(gold<20){log('Gold insuficiente.');return}gold-=20;armor='Armadura de Couro';gearStats.armor=4;log('Você equipou a Armadura de Couro!');renderCharacter()};
+}
+function gainMagicXP(n){magicXP+=n;if(magicXP>=magicLevel*20){magicXP-=magicLevel*20;magicLevel++;log('✨ Seu grimório alcançou o nível mágico '+magicLevel+'!')} }
+function renderShop(){
+ const root=$('shopContent');
+ root.innerHTML=shopItems.map(item=>'<article style="border:1px solid #454b59;border-radius:10px;padding:11px;background:#1b202b">'+
+ '<div style="font-size:25px">'+item.icon+'</div><b>'+item.name+'</b><div style="color:#85d49b;font-size:12px;margin:4px 0">'+item.effect+'</div>'+
+ '<div style="font-size:11px;color:#c9c3b5;min-height:34px">'+item.detail+'</div><div style="font-size:11px;color:#e6c36a;margin:7px 0">'+item.duration+'</div>'+
+ '<b style="font-size:12px">Preço: a definir</b><br><button disabled style="opacity:.55;cursor:not-allowed">Pagamento em breve</button></article>').join('');
+}
+
+
+function cast(){
+ if(!started)return;if(player.mp<12){log('Mana insuficiente. Aguarde recuperar.');return}
+ player.mp-=12;let hit=0;
+ monsters.forEach(m=>{if(m.alive&&Math.hypot(m.x-player.x,m.y-player.y)<155){m.hp-=28+magicLevel*3;m.hit=.25;hit++;if(m.hp<=0){m.alive=false;gainXP(12);gold+=5;if(Math.random()<.22)inventory.push('Fragmento de grimório')}}});
+ if(hit)gainMagicXP(hit*5);attackFlash=.25;log(hit?'Sua magia atingiu '+hit+' criatura(s)!':'A magia se dissipou sem atingir inimigos próximos.');updateUI()
+}
+function gainXP(n){player.xp+=n;if(player.xp>=player.level*30){player.xp-=player.level*30;player.level++;player.hp=100;player.mp=50;log('✨ Você alcançou o nível '+player.level+'! Vida e mana restauradas.')}updateUI()}
+function attack(){if(!started)return;let m=monsters.filter(m=>m.alive&&Math.hypot(m.x-player.x,m.y-player.y)<65).sort((a,b)=>Math.hypot(a.x-player.x,a.y-player.y)-Math.hypot(b.x-player.x,b.y-player.y))[0];if(!m){log('Chegue mais perto de um slime para atacar.');return}m.hp-=18+gearStats.weapon*2;m.hit=.2;if(m.hp<=0){m.alive=false;gainXP(12);gold+=5;if(Math.random()<.22)inventory.push('Fragmento de grimório');log('Slime derrotado! +12 XP e +5 Gold.')}else log('Você acertou o slime!');updateUI()}
+function potion(){if(player.potions<=0){log('Você não tem mais poções.');return}if(player.hp>=100){log('Sua vida já está cheia.');return}player.potions--;player.hp=Math.min(100,player.hp+40);log('Poção utilizada. Vida restaurada. Poções: '+player.potions);updateUI();$('potion').textContent='🧪 '+player.potions}
+function draw(){
+ const d=window.devicePixelRatio||1,cw=canvas.width,ch=canvas.height;
+ ctx.clearRect(0,0,cw,ch);let scale=Math.min(cw/900,ch/600),vw=cw/scale,vh=ch/scale;
+ const camX=Math.max(0,Math.min(world.w-vw,player.x-vw/2)),camY=Math.max(0,Math.min(world.h-vh,player.y-vh/2));
+ ctx.save();ctx.scale(scale,scale);ctx.translate(-camX,-camY);
+ // grass tiles
+ for(let y=Math.floor(camY/tile)*tile;y<camY+vh+tile;y+=tile)for(let x=Math.floor(camX/tile)*tile;x<camX+vw+tile;x+=tile){
+  ctx.fillStyle=((x/tile+y/tile)%2===0)?'#31583b':'#2e5338';ctx.fillRect(x,y,tile,tile);
+  ctx.fillStyle='#527347';ctx.globalAlpha=.25;ctx.fillRect(x+8,y+8,3,3);ctx.fillRect(x+27,y+25,2,2);ctx.globalAlpha=1;
+ }
+ // path
+ ctx.fillStyle='#8b7951';ctx.fillRect(0,world.h/2-38,world.w,76);ctx.fillRect(world.w/2-38,0,76,world.h);
+ ctx.fillStyle='#a18d60';for(let x=0;x<world.w;x+=70)ctx.fillRect(x,world.h/2-3,28,6);
+ // Cidade de Asteria: praça, construções e pontos de interesse
+ ctx.fillStyle='#b6a078';ctx.fillRect(world.w/2-190,world.h/2-155,380,310);
+ ctx.fillStyle='#c8b28a';ctx.fillRect(world.w/2-176,world.h/2-141,352,282);
+ // praça central
+ ctx.fillStyle='#9d9a8a';ctx.fillRect(world.w/2-72,world.h/2-66,144,132);
+ ctx.fillStyle='#c5c0ad';for(let xx=-60;xx<=60;xx+=30)for(let yy=-54;yy<=54;yy+=30)ctx.strokeRect(world.w/2+xx,world.h/2+yy,28,28);
+ // fonte
+ ctx.fillStyle='#756b5b';ctx.fillRect(world.w/2-24,world.h/2-24,48,48);
+ ctx.fillStyle='#64a8bd';ctx.beginPath();ctx.arc(world.w/2,world.h/2,17,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#bce8ed';ctx.beginPath();ctx.arc(world.w/2-5,world.h/2-6,6,0,Math.PI*2);ctx.fill();
+ // casas e lojas
+ const buildings=[
+  {x:-160,y:-130,w:92,h:65,c:'#86523c',roof:'#542f2a',name:'Biblioteca dos Grimórios',mark:'📖'},
+  {x:68,y:-130,w:92,h:65,c:'#806044',roof:'#49352b',name:'Armeiro',mark:'⚔'},
+  {x:-160,y:70,w:92,h:65,c:'#9a7548',roof:'#61412e',name:'Taverna do Dragão',mark:'🍲'},
+  {x:68,y:70,w:92,h:65,c:'#6c7952',roof:'#394b35',name:'Loja de Poções',mark:'⚗'}
+ ];
+ buildings.forEach(b=>{let bx=world.w/2+b.x,by=world.h/2+b.y;ctx.fillStyle='#4b3b30';ctx.fillRect(bx,by+18,b.w,b.h-12);ctx.fillStyle=b.roof;ctx.beginPath();ctx.moveTo(bx-8,by+20);ctx.lineTo(bx+b.w/2,by-13);ctx.lineTo(bx+b.w+8,by+20);ctx.closePath();ctx.fill();ctx.fillStyle=b.c;ctx.fillRect(bx+8,by+24,b.w-16,b.h-26);ctx.fillStyle='#d7c18b';ctx.fillRect(bx+b.w/2-10,by+42,20,26);ctx.fillStyle='#241d19';ctx.fillRect(bx+b.w/2-3,by+48,3,3);ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff1c9';ctx.fillText(b.name,bx+b.w/2,by+b.h+12);ctx.fillText(b.mark,bx+b.w/2,by+15)});
+ // NPCs da praça
+ const npcs=[{x:world.w/2-112,y:world.h/2-4,name:'Arquivista Elara',color:'#8e6bb5'},{x:world.w/2+112,y:world.h/2-4,name:'Mestre Kael',color:'#b47b42'},{x:world.w/2,y:world.h/2+94,name:'Guarda da Cidade',color:'#657eaa'}];
+ npcs.forEach(n=>{ctx.fillStyle='#1b211d';ctx.beginPath();ctx.ellipse(n.x,n.y+12,12,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=n.color;ctx.fillRect(n.x-8,n.y-3,16,19);ctx.fillStyle='#e0bd91';ctx.fillRect(n.x-6,n.y-15,12,13);ctx.fillStyle='#f7e7bd';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText(n.name,n.x,n.y-22)});
+ // trees
+ for(let i=0;i<90;i++){let x=(i*173+73)%world.w,y=(i*239+121)%world.h;if(Math.abs(x-player.x)<65&&Math.abs(y-player.y)<65)continue;ctx.fillStyle='#573f2c';ctx.fillRect(x-5,y+5,10,20);ctx.fillStyle=i%3?'#1d402b':'#244b30';ctx.beginPath();ctx.arc(x,y,18+(i%3)*3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#3e7042';ctx.beginPath();ctx.arc(x-5,y-7,9,0,Math.PI*2);ctx.fill()}
+ // monsters
+ monsters.forEach(m=>{if(!m.alive)return;ctx.fillStyle='#152019';ctx.beginPath();ctx.ellipse(m.x,m.y+10,17,7,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=m.hit>0?'#d9f6a4':'#79b84d';ctx.beginPath();ctx.arc(m.x,m.y,15+Math.sin(performance.now()/220+m.phase)*1.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17231a';ctx.fillRect(m.x-6,m.y-3,3,4);ctx.fillRect(m.x+4,m.y-3,3,4);ctx.fillStyle='#291d19';ctx.fillRect(m.x-17,m.y-25,34,4);ctx.fillStyle='#db5548';ctx.fillRect(m.x-17,m.y-25,34*(m.hp/m.max),4);m.hit=Math.max(0,m.hit-.016)});
+ // player shadow and sprite
+ ctx.fillStyle='#172018';ctx.beginPath();ctx.ellipse(player.x,player.y+13,15,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d9bd8b';ctx.fillRect(player.x-8,player.y-15,16,17);ctx.fillStyle='#354b78';ctx.fillRect(player.x-11,player.y+1,22,16);ctx.fillStyle='#d6d9df';ctx.fillRect(player.x-10,player.y-20,20,9);ctx.fillStyle='#31263a';ctx.fillRect(player.x-8,player.y-22,16,5);ctx.fillStyle='#222';ctx.fillRect(player.x-4,player.y-8,3,3);ctx.fillRect(player.x+3,player.y-8,3,3);
+ if(attackFlash>0){ctx.strokeStyle='#f1df9b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(player.x,player.y,55*(1-attackFlash),0,Math.PI*2);ctx.stroke();attackFlash-=.02}
+ ctx.restore();
+ // minimap
+ ctx.fillStyle='#111923dd';ctx.fillRect(cw-120,12,108,82);ctx.strokeStyle='#b69b5d';ctx.strokeRect(cw-120,12,108,82);ctx.fillStyle='#6a9b54';monsters.forEach(m=>{if(m.alive){ctx.fillRect(cw-120+m.x/world.w*108,12+m.y/world.h*82,2,2)}});ctx.fillStyle='#f1d078';ctx.fillRect(cw-120+player.x/world.w*108-2,12+player.y/world.h*82-2,5,5);
+}
+function move(dx,dy,dt){let len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;player.x=Math.max(25,Math.min(world.w-25,player.x+dx*180*dt));player.y=Math.max(25,Math.min(world.h-25,player.y+dy*180*dt));if(dx||dy)player.dir={x:dx,y:dy};}
+function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;if(started){let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;if(dx||dy){move(dx,dy,dt);target=null}else if(target){let vx=target.x-player.x,vy=target.y-player.y;if(Math.hypot(vx,vy)>8)move(vx,vy,dt);else target=null}
+ player.mp=Math.min(50,player.mp+dt*1.5);
+ monsters.forEach(m=>{if(m.alive&&Math.hypot(m.x-player.x,m.y-player.y)<230){m.x+=Math.sin(t/700+m.phase)*dt*13;m.y+=Math.cos(t/850+m.phase)*dt*13}});
+ updateUI()}draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key===' ')cast();if(e.key==='Enter')attack()});
+window.addEventListener('keyup',e=>keys[e.key]=false);
+window.addEventListener('keydown',e=>{
+ if(!started || e.key.toLowerCase()!=='e')return;
+ const cx=world.w/2,cy=world.h/2;
+ const npcs=[{x:cx-112,y:cy-4,name:'Arquivista Elara',msg:'Bem-vindo à Biblioteca dos Grimórios! Dizem que grimórios antigos guardam magias esquecidas.'},{x:cx+112,y:cy-4,name:'Mestre Kael',msg:'Aventureiro, a floresta está cheia de slimes. Derrote três criaturas para provar seu valor!'},{x:cx,y:cy+94,name:'Guarda da Cidade',msg:'Astéria é protegida pela Ordem Arcana. Siga pela estrada ao norte para explorar a região.'}];
+ const n=npcs.find(n=>Math.hypot(n.x-player.x,n.y-player.y)<65);
+ if(n)log(n.name+': “'+n.msg+'”');else log('Não há ninguém próximo para conversar. Aproxime-se de um NPC e pressione E.');
+});
+canvas.addEventListener('pointerdown',e=>{if(!started)return;const r=canvas.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width,sy=(e.clientY-r.top)/r.height;let scale=Math.min(canvas.width/900,canvas.height/600),vw=canvas.width/scale,vh=canvas.height/scale;target={x:Math.max(0,Math.min(world.w,player.x+(sx-.5)*vw)),y:Math.max(0,Math.min(world.h,player.y+(sy-.5)*vh))}});
+document.querySelectorAll('[data-move]').forEach(b=>{const dir=b.dataset.move,map={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};b.addEventListener('pointerdown',e=>{e.preventDefault();keys['mobile']=map[dir];let [x,y]=map[dir];move(x,y,.18)});b.addEventListener('pointerup',()=>keys.mobile=null);b.addEventListener('pointerleave',()=>keys.mobile=null)});
+$('start').onclick=()=>{$('modal').style.display='none';started=true;log('Você recebeu '+chosen[0]+'. Explore Astéria, converse com os NPCs e siga para a floresta!')};
+$('spellBtn').onclick=cast;$('attack').onclick=attack;
+$('characterBtn').onclick=()=>{$('characterPanel').style.display='block';renderCharacter()};
+$('closeCharacter').onclick=()=>$('characterPanel').style.display='none';
+$('shopBtn').onclick=()=>{$('shopPanel').style.display='block';renderShop()};
+$('closeShop').onclick=()=>$('shopPanel').style.display='none';$('potion').onclick=potion;$('bookBtn').onclick=()=>{$('characterPanel').style.display='block';renderCharacter()};$('potion').textContent='🧪 '+player.potions;
+updateUI();
+})();
+</script>
+</body></html>
