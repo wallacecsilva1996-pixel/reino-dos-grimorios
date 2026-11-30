@@ -125,7 +125,7 @@ window.supabaseClient = window.supabase.createClient(
 <body class="auth-locked">
 <header>
  <div class="brand">✦ REINO DOS GRIMÓRIOS <small>CRÔNICAS DE ASTÉRIA · PROTÓTIPO 0.5</small></div>
- <div class="topstats"><span class="pill">🪙 <b id="goldTop">250</b> Gold</span><span class="pill">⚡ <b id="energyTop">80</b>/100 Energia</span><span class="pill">⭐ Nível <b id="levelTop">1</b></span></div>
+ <div class="topstats"><button id="logoutBtn" onclick="logoutAccount()" style="display:none">Sair</button><span class="pill">🪙 <b id="goldTop">250</b> Gold</span><span class="pill">⚡ <b id="energyTop">80</b>/100 Energia</span><span class="pill">⭐ Nível <b id="levelTop">1</b></span></div>
 </header>
 <div class="app">
  <aside class="panel sidebar">
@@ -344,11 +344,13 @@ async function initializeAuth(){
   if(data.session){
     document.getElementById('authModal').classList.remove('show');
     document.body.classList.remove('auth-locked');
+    document.getElementById('logoutBtn').style.display = 'inline-block';
     if(!s.created){
       document.getElementById('createModal').classList.add('show');
     }
   }else{
     document.body.classList.add('auth-locked');
+    document.getElementById('logoutBtn').style.display = 'none';
     document.getElementById('authModal').classList.add('show');
     document.getElementById('createModal').classList.remove('show');
   }
@@ -357,11 +359,13 @@ async function initializeAuth(){
     if(session){
       document.getElementById('authModal').classList.remove('show');
       document.body.classList.remove('auth-locked');
+      document.getElementById('logoutBtn').style.display = 'inline-block';
       if(!s.created){
         document.getElementById('createModal').classList.add('show');
       }
     }else{
       document.body.classList.add('auth-locked');
+      document.getElementById('logoutBtn').style.display = 'none';
       document.getElementById('authModal').classList.add('show');
       document.getElementById('createModal').classList.remove('show');
     }
@@ -420,6 +424,16 @@ async function registerAccount(){
   }else{
     message.textContent = 'Cadastro criado! Confira seu e-mail para confirmar a conta.';
   }
+}
+async function logoutAccount(){
+  const {error} = await window.supabaseClient.auth.signOut();
+
+  if(error){
+    alert('Erro ao sair: ' + error.message);
+    return;
+  }
+
+  location.reload();
 }
 </script>
 </body>
