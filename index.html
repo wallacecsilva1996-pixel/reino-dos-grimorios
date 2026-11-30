@@ -30,7 +30,47 @@ main{min-width:0}.page{display:none}.page.active{display:block}.pagehead{padding
 footer{text-align:center;color:#75849b;font-size:11px;padding:20px}
 @media(max-width:1000px){.app{grid-template-columns:180px minmax(0,1fr)}.right{display:none}}
 @media(max-width:680px){header{padding:10px 12px;align-items:flex-start;flex-direction:column}.app{display:block;padding:9px}.sidebar{position:static;margin-bottom:10px;display:flex;overflow:auto;gap:4px;padding:7px}.navtitle{display:none}.nav{white-space:nowrap;width:auto;margin:0;padding:8px 10px}.nav span{width:auto;margin-right:4px}.panel{margin-bottom:10px}.content{padding:12px}.pagehead{padding:14px}.hero{grid-template-columns:1fr}.avatarbox{min-height:245px}.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.pagehead h1{font-size:19px}}
+body.auth-locked header,
+body.auth-locked aside,
+body.auth-locked main,
+body.auth-locked .right-panel,
+body.auth-locked footer{
+  display:none !important;
+}
+
+#authModal{
+  z-index:9999;
+}
 </style>
+.auth-modal{
+  max-width:420px;
+  width:100%;
+  background:#182333;
+  border:1px solid var(--gold2);
+  border-radius:16px;
+  padding:22px;
+}
+.auth-modal h2{margin-top:0;color:var(--gold)}
+.auth-modal input{
+  width:100%;
+  margin:7px 0 13px;
+  padding:11px;
+  background:#0e1622;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:9px;
+}
+.auth-modal button{width:100%;margin-top:8px}
+.auth-error{
+  color:var(--red);
+  font-size:12px;
+  margin:8px 0;
+}
+.auth-locked header,
+.auth-locked .app,
+.auth-locked footer{
+  display:none;
+}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 window.supabaseClient = window.supabase.createClient(
@@ -39,7 +79,7 @@ window.supabaseClient = window.supabase.createClient(
 );
 </script>
 </head>
-<body>
+<body class="auth-locked">
 <header>
  <div class="brand">✦ REINO DOS GRIMÓRIOS <small>CRÔNICAS DE ASTÉRIA · PROTÓTIPO 0.5</small></div>
  <div class="topstats"><span class="pill">🪙 <b id="goldTop">250</b> Gold</span><span class="pill">⚡ <b id="energyTop">80</b>/100 Energia</span><span class="pill">⭐ Nível <b id="levelTop">1</b></span></div>
@@ -175,6 +215,23 @@ window.supabaseClient = window.supabase.createClient(
  </aside>
 </div>
 <footer>Reino dos Grimórios · Protótipo jogável local · Os dados ficam salvos neste navegador.</footer>
+<div id="authModal" class="modal show">
+  <div class="auth-modal">
+    <h2>Reino dos Grimórios</h2>
+    <p>Entre na sua conta ou crie seu cadastro.</p>
+
+    <label>E-mail</label>
+    <input id="authEmail" type="email" placeholder="Seu e-mail">
+
+    <label>Senha</label>
+    <input id="authPassword" type="password" placeholder="Sua senha">
+
+    <p id="authMessage" class="auth-error"></p>
+
+    <button onclick="loginAccount()">Entrar</button>
+    <button onclick="registerAccount()">Criar conta</button>
+  </div>
+</div>
 <div class="modalback" id="createModal"><div class="modal"><h2>✨ Crie seu Cavaleiro Mágico</h2><p class="muted">Escolha sua aparência. Seu elemento e grimório comum serão sorteados.</p><label>Nome do personagem</label><input id="nameInput" maxlength="18" placeholder="Digite seu nome" style="width:100%;margin:7px 0 14px;padding:10px;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px"><label>Personagem</label><div class="choice" style="margin:8px 0 16px"><button id="femaleBtn" class="primary" onclick="chooseGender('female')">🧙‍♀️ Feminino</button><button id="maleBtn" onclick="chooseGender('male')">🧙‍♂️ Masculino</button></div><button class="primary" style="width:100%" onclick="createCharacter()">Despertar meu grimório</button></div></div>
 <script>
 const defaults={created:false,name:'Aventureira',gender:'female',element:'',rarity:'Comum',bookStage:1,gold:250,energy:80,level:1,xp:0,hp:100,mana:50,str:10,def:10,magic:10,agi:10,potions:2,quests:{wolf:{accepted:false,progress:0,done:false},herb:{accepted:false,progress:0,done:false},delivery:{done:false}},kills:0,herbs:0,region:'Astéria'};
@@ -233,8 +290,94 @@ function battle(action){if(enemy<=0){notify('O inimigo já foi derrotado. Explor
 document.getElementById('enemyHp').textContent=enemy;if(enemy<=0){msg+=' '+enemyData.name+' derrotado! +'+enemyData.xp+' XP e +'+enemyData.gold+' Gold.';s.kills=(s.kills||0)+1;if(enemyData.id==='wolf'&&s.quests.wolf.accepted&&!s.quests.wolf.done){s.quests.wolf.progress++;if(s.quests.wolf.progress>=3){s.quests.wolf.done=true;msg+=' Missão Ameaça na Floresta concluída! +60 XP e +40 Gold.';gain(60,40)}}gain(enemyData.xp,enemyData.gold)}else{let dmg=Math.max(2,enemyData.attack-Math.floor(s.def/4));if(defending)dmg=Math.ceil(dmg/2);s.hp=Math.max(0,s.hp-dmg);defending=false;if(spellCooldown>0)spellCooldown--;msg+=' '+enemyData.name+' contra-atacou e causou '+dmg+' de dano.';if(s.hp<=0){msg+=' Você foi derrotado e recuperou-se na cidade.';s.hp=60;go('cidade')}}document.getElementById('battleLog').textContent=msg;save()}
 function sendChat(e){e.preventDefault();let i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;let line=document.createElement('div');line.className='chatline';let b=document.createElement('b');b.textContent=s.name+': ';line.append(b,document.createTextNode(v));document.getElementById('chatlog').append(line);i.value='';document.getElementById('chatlog').scrollTop=9999}
 if(!s.created){document.getElementById('createModal').classList.add('show')}else{document.getElementById('createModal').classList.remove('show')}
+async function initializeAuth(){
+  const {data,error} = await window.supabaseClient.auth.getSession();
+
+  if(error){
+    document.getElementById('authMessage').textContent = error.message;
+    return;
+  }
+
+  if(data.session){
+    document.getElementById('authModal').classList.remove('show');
+    document.body.classList.remove('auth-locked');
+    if(!s.created){
+      document.getElementById('createModal').classList.add('show');
+    }
+  }else{
+    document.body.classList.add('auth-locked');
+    document.getElementById('authModal').classList.add('show');
+    document.getElementById('createModal').classList.remove('show');
+  }
+
+  window.supabaseClient.auth.onAuthStateChange((event,session)=>{
+    if(session){
+      document.getElementById('authModal').classList.remove('show');
+      document.body.classList.remove('auth-locked');
+      if(!s.created){
+        document.getElementById('createModal').classList.add('show');
+      }
+    }else{
+      document.body.classList.add('auth-locked');
+      document.getElementById('authModal').classList.add('show');
+      document.getElementById('createModal').classList.remove('show');
+    }
+  });
+}
+
 render();
 renderBestiary();
+initializeAuth();
+async function loginAccount(){
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const message = document.getElementById('authMessage');
+
+  message.textContent = 'Entrando...';
+
+  const {error} = await window.supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = 'Login realizado!';
+  location.reload();
+}
+
+async function registerAccount(){
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  const message = document.getElementById('authMessage');
+
+  if(password.length < 6){
+    message.textContent = 'A senha precisa ter pelo menos 6 caracteres.';
+    return;
+  }
+
+  message.textContent = 'Criando conta...';
+
+  const {data,error} = await window.supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  if(data.session){
+    message.textContent = 'Conta criada! Entrando...';
+    location.reload();
+  }else{
+    message.textContent = 'Cadastro criado! Confira seu e-mail para confirmar a conta.';
+  }
+}
 </script>
 </body>
 </html>
