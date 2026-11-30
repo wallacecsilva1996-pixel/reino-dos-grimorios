@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101522">
+<title>Reino dos Grimórios — Protótipo 0.5</title>
+<style>
+:root{--bg:#0b101a;--panel:#151d2b;--panel2:#1c2738;--line:#34445d;--gold:#e8c66f;--gold2:#a9843d;--text:#f3f0e7;--muted:#aab6c8;--green:#6bd6a1;--red:#f07d7d;--blue:#78b9f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#29354b 0,#0b101a 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#26344a;color:var(--text);border-radius:10px;padding:9px 13px}button:hover{filter:brightness(1.15)}button.primary{background:linear-gradient(135deg,#9b783b,#e4c16b);color:#17130b;border:0;font-weight:800}button.ghost{background:transparent}button:disabled{opacity:.4;cursor:not-allowed}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #34445d;background:#101725eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+.brand{font-weight:900;letter-spacing:.08em;color:var(--gold)}.brand small{display:block;font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:600}
+.topstats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#202b3c;border:1px solid var(--line);padding:6px 10px;border-radius:99px;font-size:12px}
+.app{max-width:1440px;margin:auto;padding:16px;display:grid;grid-template-columns:210px minmax(0,1fr) 270px;gap:14px}
+.panel{background:linear-gradient(160deg,#1a2434,#121a27);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px #0003;overflow:hidden}
+.sidebar{padding:12px;height:max-content;position:sticky;top:82px}.navtitle{color:var(--muted);font-size:10px;letter-spacing:.18em;padding:8px 10px}.nav{width:100%;text-align:left;margin:3px 0;background:transparent;border-color:transparent;color:#cbd5e4}.nav.active{background:#2a3548;border-color:#6e5a34;color:var(--gold)}.nav span{display:inline-block;width:25px}
+main{min-width:0}.page{display:none}.page.active{display:block}.pagehead{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.pagehead h1{font-size:22px;margin:0}.pagehead p{margin:3px 0 0;color:var(--muted);font-size:12px}.content{padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:#202b3b;border:1px solid #3b4a60;border-radius:13px;padding:14px;min-width:0}.card h3{margin:0 0 8px;font-size:15px}.muted{color:var(--muted)}.small{font-size:12px}.gold{color:var(--gold)}.statline{display:flex;justify-content:space-between;gap:8px;margin:7px 0;font-size:13px}.bar{height:8px;background:#0d1420;border-radius:99px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#5aa4dc,#80d5e8);border-radius:99px}.bar.hp i{background:linear-gradient(90deg,#a93f4b,#ed7777)}.bar.xp i{background:linear-gradient(90deg,#98723b,#e8c66f)}
+.hero{display:grid;grid-template-columns: minmax(190px,.85fr) 1.15fr;gap:14px}.avatarbox{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#3c4962,#1a2434 65%);position:relative;overflow:hidden}.avatar{font-size:116px;filter:drop-shadow(0 12px 12px #0008);line-height:1}.book{font-size:38px;position:absolute;left:calc(50% + 35px);top:48%;transform:rotate(-12deg);filter:drop-shadow(0 5px 4px #000)}.avatarname{font-size:18px;font-weight:800;margin-top:15px}.ribbon{font-size:10px;letter-spacing:.15em;color:var(--gold);border:1px solid var(--gold2);padding:4px 9px;border-radius:99px;margin-top:7px}
+.item{display:flex;align-items:center;gap:10px;padding:10px;background:#182333;border:1px solid #35445b;border-radius:11px;margin:8px 0}.item .ico{font-size:25px;width:38px;text-align:center}.item .grow{flex:1;min-width:0}.item strong{display:block}.tag{font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:.08em}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.notice{padding:11px;border-left:3px solid var(--gold);background:#2a2b2a;border-radius:7px;font-size:12px;color:#e8dfc9;margin:10px 0}
+.quest{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.monster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.monster-card{background:#182333;border:1px solid #35445b;border-radius:12px;padding:11px;min-width:0}.monster-card .monster-icon{font-size:30px}.monster-card h4{margin:4px 0;font-size:13px}.rarity-comum{color:#c7d1df}.rarity-incomum{color:#6bd6a1}.rarity-raro{color:#78b9f5}.rarity-épico{color:#d5a0ff}@media(max-width:680px){.monster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.quest+.quest{margin-top:10px}.quest p{margin:3px 0;color:var(--muted);font-size:12px}
+.badge{font-size:10px;border:1px solid #6b5835;color:var(--gold);padding:3px 7px;border-radius:99px;white-space:nowrap}
+.chatlog{height:230px;overflow:auto;background:#0e1622;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:12px}.chatline{margin:5px 0}.chatline b{color:var(--gold)}.chatform{display:flex;gap:6px;margin-top:8px}.chatform input{flex:1;min-width:0;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px;padding:9px}
+.right{padding:14px;height:max-content;position:sticky;top:82px}.right h3{margin:2px 0 12px}.right .card{padding:11px;margin-bottom:10px}
+.modalback{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:16px}.modalback.show{display:flex}.modal{max-width:520px;width:100%;background:#182333;border:1px solid var(--gold2);border-radius:16px;padding:20px}.modal h2{margin-top:0}.choice{display:flex;gap:8px}.choice button{flex:1}
+footer{text-align:center;color:#75849b;font-size:11px;padding:20px}
+@media(max-width:1000px){.app{grid-template-columns:180px minmax(0,1fr)}.right{display:none}}
+@media(max-width:680px){header{padding:10px 12px;align-items:flex-start;flex-direction:column}.app{display:block;padding:9px}.sidebar{position:static;margin-bottom:10px;display:flex;overflow:auto;gap:4px;padding:7px}.navtitle{display:none}.nav{white-space:nowrap;width:auto;margin:0;padding:8px 10px}.nav span{width:auto;margin-right:4px}.panel{margin-bottom:10px}.content{padding:12px}.pagehead{padding:14px}.hero{grid-template-columns:1fr}.avatarbox{min-height:245px}.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.pagehead h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">✦ REINO DOS GRIMÓRIOS <small>CRÔNICAS DE ASTÉRIA · PROTÓTIPO 0.5</small></div>
+ <div class="topstats"><span class="pill">🪙 <b id="goldTop">250</b> Gold</span><span class="pill">⚡ <b id="energyTop">80</b>/100 Energia</span><span class="pill">⭐ Nível <b id="levelTop">1</b></span></div>
+</header>
+<div class="app">
+ <aside class="panel sidebar">
+  <div class="navtitle">MENU DO REINO</div>
+  <button class="nav active" data-page="cidade"><span>🏰</span>Cidade</button>
+  <button class="nav" data-page="explorar"><span>🌲</span>Explorar</button>
+  <button class="nav" data-page="missoes"><span>📜</span>Missões</button>
+  <button class="nav" data-page="treino"><span>⚔️</span>Treinamento</button>
+  <button class="nav" data-page="batalhas"><span>🔥</span>Batalhas</button>
+  <button class="nav" data-page="rei"><span>👑</span>Rei Mago</button>
+  <button class="nav" data-page="esquadrao"><span>🛡️</span>Esquadrões</button>
+  <button class="nav" data-page="grimorios"><span>📖</span>Grimórios</button>
+  <button class="nav" data-page="inventario"><span>🎒</span>Inventário</button>
+  <button class="nav" data-page="loja"><span>🛍️</span>Loja Arcana</button>
+  <button class="nav" data-page="chat"><span>💬</span>Chat Global</button>
+ </aside>
+ <main class="panel">
+  <section class="page active" id="cidade">
+   <div class="pagehead"><div><h1>Astéria, a Cidade Arcana</h1><p>O coração do reino. Sua jornada começa aqui.</p></div><span class="badge">REGIÃO SEGURA</span></div>
+   <div class="content">
+    <div class="hero">
+     <div class="card avatarbox"><div class="avatar" id="avatar">🧙‍♀️</div><div class="book" id="heldBook">📕</div><div class="avatarname" id="heroName">Aventureira</div><div class="ribbon" id="heroTitle">NOVATA ARCANA</div></div>
+     <div>
+      <div class="card"><h3>✨ Perfil do Cavaleiro Mágico</h3><div class="statline"><span>Classe</span><b id="className">Aprendiz</b></div><div class="statline"><span>Elemento</span><b id="elementName">Aleatório</b></div><div class="statline"><span>Grimório</span><b id="grimoireName">Grimório Comum</b></div><div class="statline"><span>Experiência</span><b id="xpText">0 / 100 XP</b></div><div class="bar xp"><i id="xpBar" style="width:0%"></i></div><div class="statline"><span>Vida</span><b id="hpText">100 / 100</b></div><div class="bar hp"><i id="hpBar" style="width:100%"></i></div></div>
+      <div class="card" style="margin-top:12px"><h3>📍 Locais de Astéria</h3><div class="grid2"><button onclick="notify('Você visitou a Praça Central de Astéria.')">🏛️ Praça Central</button><button onclick="go('missoes')">📜 Quadro de Missões</button><button onclick="go('treino')">⚔️ Campo de Treino</button><button onclick="go('loja')">🛍️ Mercado Arcano</button></div></div>
+     </div>
+    </div>
+    <div class="notice">Seu primeiro grimório é sempre <b>Comum</b>. O elemento é sorteado na criação e o grimório poderá evoluir conforme sua jornada — sem perder o elemento original.</div>
+   </div>
+  </section>
+  <section class="page" id="explorar">
+   <div class="pagehead"><div><h1>Exploração do Reino</h1><p>Escolha uma região e descubra as criaturas que habitam Astéria.</p></div><span class="badge">PVE</span></div>
+   <div class="content">
+    <div class="notice">Ao explorar, você poderá encontrar monstros. As criaturas derrotadas também contam para suas missões ativas.</div>
+    <div class="grid2">
+     <div class="card"><h3>🌾 Arredores de Astéria</h3><p class="small muted">Área indicada para novos cavaleiros mágicos.</p><p class="small">Monstros iniciais e encontros incomuns.</p><button class="primary" onclick="explore('outskirts')">Explorar região</button></div>
+     <div class="card"><h3>🌲 Floresta Sombria</h3><p class="small muted">Trilhas fechadas e criaturas resistentes.</p><p class="small">Lobos, guardiões e ameaças raras.</p><button class="primary" onclick="explore('forest')">Explorar região</button></div>
+     <div class="card"><h3>🌬️ Planície dos Ventos</h3><p class="small muted">Campos abertos dominados pela magia do vento.</p><p class="small">Criaturas velozes e caçadores aéreos.</p><button class="primary" onclick="explore('plains')">Explorar região</button></div>
+     <div class="card"><h3>🕯️ Caverna Sombria</h3><p class="small muted">Túneis antigos onde a luz quase não chega.</p><p class="small">Morcegos arcanos e monstros das profundezas.</p><button class="primary" onclick="explore('cave')">Explorar região</button></div>
+     <div class="card"><h3>🌋 Vulcão Arcano</h3><p class="small muted">Região perigosa tomada por energia ígnea.</p><p class="small">Criaturas de fogo e guardiões épicos.</p><button class="primary" onclick="explore('volcano')">Explorar região</button></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h3>📚 Bestiário — 20 criaturas</h3><p class="small muted">Cada região possui monstros próprios. Encontros incomuns, raros e épicos podem surgir durante a exploração.</p><div id="bestiary" class="monster-grid"></div></div>
+    <div class="card" style="margin-top:12px"><h3>🧭 Registro da exploração</h3><p class="small muted" id="exploreLog">Escolha uma região para começar sua aventura.</p><div class="statline"><span>Monstros derrotados</span><b id="monsterKills">0</b></div><div class="statline"><span>Região atual</span><b id="currentRegion">Astéria</b></div><button onclick="go('batalhas')">Ir para batalha</button></div>
+   </div>
+  </section>
+  <section class="page" id="missoes">
+   <div class="pagehead"><div><h1>Quadro de Missões</h1><p>Ajude Astéria e conquiste experiência e Gold.</p></div><span class="badge">DIÁRIAS</span></div>
+   <div class="content">
+    <div class="card quest"><div><b>🐺 Ameaça na Floresta</b><p>Derrote 3 Lobos Arcanos nos arredores da cidade.</p><span class="small gold">Recompensa: 60 XP · 40 Gold</span><p id="wolfQuestStatus">Progresso: 0/3 · Não aceita</p></div><button class="primary" id="wolfQuestBtn" onclick="acceptQuest('wolf')">Aceitar</button></div>
+    <div class="card quest"><div><b>🌿 Coleta de Ervas</b><p>Encontre 3 ervas mágicas durante a exploração.</p><span class="small gold">Recompensa: 35 XP · 25 Gold</span><p id="herbQuestStatus">Progresso: 0/3 · Não aceita</p></div><button id="herbQuestBtn" onclick="acceptQuest('herb')">Aceitar</button></div>
+    <div class="card quest"><div><b>📦 Entrega do Mensageiro</b><p>Leve um pacote até o posto dos cavaleiros.</p><span class="small gold">Recompensa: 25 XP · 20 Gold</span><p id="deliveryQuestStatus">Disponível</p></div><button onclick="doQuest('delivery')">Concluir entrega</button></div>
+    <div class="notice">As missões são uma simulação local neste protótipo. O progresso fica salvo neste navegador.</div>
+   </div>
+  </section>
+  <section class="page" id="treino">
+   <div class="pagehead"><div><h1>Campo de Treinamento</h1><p>Fortaleça seus atributos e domine sua magia.</p></div></div>
+   <div class="content grid2">
+    <div class="card"><h3>💪 Treino físico</h3><p class="muted small">Aprimora força e resistência.</p><div class="statline"><span>Força</span><b id="strStat">10</b></div><div class="statline"><span>Defesa</span><b id="defStat">10</b></div><button class="primary" onclick="train('physical')">Treinar · 10 Energia</button></div>
+    <div class="card"><h3>🔮 Meditação arcana</h3><p class="muted small">Aprimora poder mágico e controle.</p><div class="statline"><span>Poder mágico</span><b id="magicStat">10</b></div><div class="statline"><span>Agilidade</span><b id="agiStat">10</b></div><button class="primary" onclick="train('magic')">Meditar · 10 Energia</button></div>
+   </div>
+  </section>
+  <section class="page" id="batalhas">
+   <div class="pagehead"><div><h1>Campo de Batalha</h1><p>Combate por turnos: estratégia, magia e coragem.</p></div><span class="badge">PVE</span></div>
+   <div class="content">
+    <div class="grid2">
+     <div class="card avatarbox"><div style="font-size:70px">🧙‍♂️</div><b>Seu Cavaleiro</b><span class="small muted">HP <span id="battlePlayerHp">100</span>/100</span></div>
+     <div class="card avatarbox"><div style="font-size:70px" id="enemyIcon">🐺</div><b id="enemyName">Lobo Arcano</b><span class="small muted">HP <span id="enemyHp">80</span>/<span id="enemyMaxHp">80</span></span></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h3>⚔️ Ações de combate</h3><div class="actions"><button class="primary" onclick="battle('attack')">Ataque normal</button><button onclick="battle('defend')">Defender</button><button onclick="battle('spell')">Magia · 15 Mana</button><button onclick="battle('item')">Poção</button></div><p class="small muted" id="battleLog">Um lobo arcano apareceu! Escolha sua ação.</p><div class="statline"><span>Mana</span><b id="manaText">50 / 50</b></div><div class="bar"><i id="manaBar" style="width:100%"></i></div><button class="ghost" style="margin-top:10px" onclick="resetBattle()">Novo adversário</button></div>
+    <div class="notice">Regras: ataque normal não consome mana; defesa reduz o dano recebido; magias consomem mana e têm recarga; a agilidade define a prioridade dos turnos. Habilidades e itens serão ampliados nas próximas versões.</div>
+   </div>
+  </section>
+  <section class="page" id="rei">
+   <div class="pagehead"><div><h1>Desafio do Rei Mago</h1><p>O maior título do reino é disputado por mérito.</p></div><span class="badge">TEMPORADA · 7 DIAS</span></div>
+   <div class="content">
+    <div class="card avatarbox" style="min-height:190px"><div style="font-size:62px">👑</div><h2 style="margin:5px">Trono do Rei Mago</h2><span class="gold">O título pertence a apenas um jogador por vez.</span></div>
+    <div class="grid2" style="margin-top:12px"><div class="card"><h3>👑 Rei Mago atual</h3><div style="font-size:20px;font-weight:800">Ainda não definido</div><p class="muted small">O trono será ocupado após a primeira disputa oficial.</p></div><div class="card"><h3>📜 Requisitos</h3><p class="small">• Nível mínimo: <b>100</b><br>• Disputa entre até <b>16 jogadores</b><br>• O vencedor recebe o título por <b>1 semana</b><br>• Ao fim do mandato, uma nova disputa acontece.</p></div></div>
+    <div class="notice">A batalha oficial do Rei Mago será conectada ao servidor quando o sistema multiplayer estiver ativo. Esta tela apresenta as regras definidas para o jogo.</div>
+    <button class="primary" onclick="notify('Você precisa alcançar o nível 100 para se inscrever na disputa.')">Inscrever-se na disputa</button>
+   </div>
+  </section>
+  <section class="page" id="esquadrao">
+   <div class="pagehead"><div><h1>Esquadrões Mágicos</h1><p>Una forças e conquiste renome no reino.</p></div></div>
+   <div class="content">
+    <div class="card"><h3>🏰 Hierarquia do esquadrão</h3><div class="item"><div class="ico">👑</div><div class="grow"><strong>Capitão</strong><span class="small muted">Lidera o esquadrão.</span></div></div><div class="item"><div class="ico">🛡️</div><div class="grow"><strong>Vice-capitão</strong><span class="small muted">Auxilia o capitão e coordena membros.</span></div></div><div class="item"><div class="ico">⚜️</div><div class="grow"><strong>Oficial</strong><span class="small muted">Organiza atividades.</span></div></div><div class="item"><div class="ico">⚔️</div><div class="grow"><strong>Cavaleiro Mágico Sênior</strong></div></div><div class="item"><div class="ico">🔰</div><div class="grow"><strong>Cavaleiro Mágico</strong></div></div><div class="item"><div class="ico">🌱</div><div class="grow"><strong>Novato</strong></div></div></div>
+    <div class="actions"><button class="primary" onclick="notify('Sistema de criação de esquadrões será conectado ao multiplayer.')">Criar esquadrão</button><button onclick="notify('Buscando esquadrões disponíveis...')">Procurar esquadrão</button></div>
+   </div>
+  </section>
+  <section class="page" id="grimorios">
+   <div class="pagehead"><div><h1>Biblioteca de Grimórios</h1><p>Seu livro mágico é seu maior companheiro.</p></div><span class="badge" id="rarityBadge">COMUM</span></div>
+   <div class="content">
+    <div class="grid3">
+     <div class="card"><h3>📖 Meus Grimórios</h3><p class="small muted">Veja seus livros mágicos e escolha o equipado.</p><button onclick="showGrimoire('mine')">Abrir</button></div>
+     <div class="card"><h3>⬆️ Evoluir</h3><p class="small muted">Aprimore a raridade e a aparência do grimório.</p><button onclick="showGrimoire('evolve')">Evoluir</button></div>
+     <div class="card"><h3>✨ Encantar</h3><p class="small muted">Prepare seu grimório para receber encantamentos.</p><button onclick="showGrimoire('enchant')">Encantar</button></div>
+    </div>
+    <div class="card" style="margin-top:12px" id="grimoireDetail"><h3>📕 Seu grimório equipado</h3><div class="item"><div class="ico" id="bookIcon">📕</div><div class="grow"><strong id="bookTitle">Grimório Comum</strong><span class="small muted" id="bookDesc">Um livro recém-despertado, ligado ao seu elemento.</span></div><span class="badge" id="bookRarity">Comum</span></div><div class="statline"><span>Elemento original</span><b id="bookElement">Ainda será sorteado</b></div><div class="statline"><span>Evolução</span><b id="bookLevel">Estágio 1</b></div><div class="actions"><button class="primary" onclick="evolveBook()">Evoluir grimório · 100 Gold</button><button onclick="notify('Encantamentos serão desbloqueados em uma próxima etapa.')">Aplicar encantamento</button></div><div class="notice">Ao evoluir, o grimório muda visualmente na mão da personagem. O elemento original permanece; elementos secundários poderão ser adicionados mais tarde.</div></div>
+    <div class="card" style="margin-top:12px"><h3>🏆 Coleção de raridades</h3><div class="statline"><span>Comum</span><b>Inicial</b></div><div class="statline"><span>Incomum</span><b class="muted">Bloqueado</b></div><div class="statline"><span>Raro</span><b class="muted">Bloqueado</b></div><div class="statline"><span>Lendário</span><b class="muted">Bloqueado</b></div><div class="statline"><span>Mítico</span><b class="muted">Bloqueado</b></div></div>
+   </div>
+  </section>
+  <section class="page" id="inventario">
+   <div class="pagehead"><div><h1>Inventário</h1><p>Seus itens, recursos e consumíveis.</p></div></div>
+   <div class="content"><div class="grid2"><div class="card"><h3>🧪 Poção de Vida</h3><p class="muted small">Recupera 30 pontos de vida.</p><b id="potionCount">2 unidades</b><div><button style="margin-top:9px" onclick="usePotion()">Usar poção</button></div></div><div class="card"><h3>📕 Grimório equipado</h3><p class="muted small" id="inventoryBook">Grimório Comum</p><span class="badge">EQUIPADO</span></div></div></div>
+  </section>
+  <section class="page" id="loja">
+   <div class="pagehead"><div><h1>Loja Arcana</h1><p>Itens especiais para auxiliar sua evolução.</p></div><span class="badge">LOJA</span></div>
+   <div class="content">
+    <div class="card"><h3>🧴 Poção Arcana — Bônus de +30%</h3><p class="muted small">Ative pelo inventário. Cada poção adiciona 3 horas ao tempo do bônus; o tempo acumula, mas o efeito permanece fixo em +30%.</p><div class="statline"><span>Duração adicionada</span><b>3 horas</b></div><div class="statline"><span>Ativação</span><b>Manual pelo inventário</b></div><div class="statline"><span>Preço demonstrativo</span><b>100 Gold</b></div><button class="primary" onclick="buyPotion()">Comprar por 100 Gold</button></div>
+    <div class="notice">Esta é uma loja demonstrativa com Gold fictício. Pagamentos reais por Pix ou cartão exigem integração segura com um provedor e validação no servidor; não são processados neste arquivo.</div>
+   </div>
+  </section>
+  <section class="page" id="chat">
+   <div class="pagehead"><div><h1>Chat Global</h1><p>Converse com os aventureiros de Astéria.</p></div><span class="badge">LOCAL · DEMO</span></div>
+   <div class="content"><div class="chatlog" id="chatlog"><div class="chatline"><b>Sistema:</b> Bem-vindo ao chat global de Astéria!</div><div class="chatline"><b>Guardião:</b> Que os grimórios guiem sua jornada.</div></div><form class="chatform" onsubmit="sendChat(event)"><input id="chatInput" maxlength="180" placeholder="Escreva uma mensagem..." autocomplete="off"><button class="primary">Enviar</button></form><p class="small muted">Mensagens ficam apenas neste navegador. O chat entre jogadores precisa do backend multiplayer.</p></div>
+  </section>
+ </main>
+ <aside class="panel right">
+  <h3>📊 Status do aventureiro</h3>
+  <div class="card"><div class="statline"><span>Força</span><b id="rStr">10</b></div><div class="statline"><span>Defesa</span><b id="rDef">10</b></div><div class="statline"><span>Magia</span><b id="rMagic">10</b></div><div class="statline"><span>Agilidade</span><b id="rAgi">10</b></div></div>
+  <div class="card"><h3>📅 Eventos do Reino</h3><p class="small">⚔️ Arena de Astéria</p><p class="small">👑 Disputa do Rei Mago</p><p class="small">🎁 Missões diárias</p></div>
+  <div class="card"><h3>🏅 Ranking</h3><div class="statline"><span>Seu nível</span><b id="rankLevel">1</b></div><div class="statline"><span>Posição</span><b>—</b></div><p class="small muted">Ranking global será ativado com o servidor.</p></div>
+ </aside>
+</div>
+<footer>Reino dos Grimórios · Protótipo jogável local · Os dados ficam salvos neste navegador.</footer>
+<div class="modalback" id="createModal"><div class="modal"><h2>✨ Crie seu Cavaleiro Mágico</h2><p class="muted">Escolha sua aparência. Seu elemento e grimório comum serão sorteados.</p><label>Nome do personagem</label><input id="nameInput" maxlength="18" placeholder="Digite seu nome" style="width:100%;margin:7px 0 14px;padding:10px;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px"><label>Personagem</label><div class="choice" style="margin:8px 0 16px"><button id="femaleBtn" class="primary" onclick="chooseGender('female')">🧙‍♀️ Feminino</button><button id="maleBtn" onclick="chooseGender('male')">🧙‍♂️ Masculino</button></div><button class="primary" style="width:100%" onclick="createCharacter()">Despertar meu grimório</button></div></div>
+<script>
+const defaults={created:false,name:'Aventureira',gender:'female',element:'',rarity:'Comum',bookStage:1,gold:250,energy:80,level:1,xp:0,hp:100,mana:50,str:10,def:10,magic:10,agi:10,potions:2,quests:{wolf:{accepted:false,progress:0,done:false},herb:{accepted:false,progress:0,done:false},delivery:{done:false}},kills:0,herbs:0,region:'Astéria'};
+let s={...defaults,...JSON.parse(localStorage.getItem('reinoSave')||'{}')};
+s.quests={...defaults.quests,...(s.quests||{})};s.kills=s.kills||0;s.herbs=s.herbs||0;
+let enemy=80,enemyMax=80,enemyData={id:'wolf',name:'Lobo Arcano',icon:'🐺',hp:80,attack:10,xp:30,gold:20},defending=false,spellCooldown=0,genderChoice='female';
+const elements=['Fogo','Água','Vento','Terra','Raio','Luz','Trevas','Gelo'];
+const books=['📕','📗','📘','📙','📔'];
+function save(){localStorage.setItem('reinoSave',JSON.stringify(s));render()}
+function notify(msg){document.getElementById('battleLog').textContent=msg;alert(msg)}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+function chooseGender(g){genderChoice=g;document.getElementById('femaleBtn').classList.toggle('primary',g==='female');document.getElementById('maleBtn').classList.toggle('primary',g==='male')}
+function createCharacter(){let n=document.getElementById('nameInput').value.trim();if(!n){alert('Digite o nome do personagem.');return}s.created=true;s.name=n;s.gender=genderChoice;s.element=elements[Math.floor(Math.random()*elements.length)];document.getElementById('createModal').classList.remove('show');save();notify('Seu grimório comum de '+s.element+' despertou!')}
+function render(){let el=(id,v)=>{let x=document.getElementById(id);if(x)x.textContent=v};el('goldTop',s.gold);el('energyTop',s.energy);el('levelTop',s.level);el('heroName',s.name);el('avatar',s.gender==='female'?'🧙‍♀️':'🧙‍♂️');el('heroTitle',s.level>=100?'CAVALEIRO ARCANO':'NOVATA ARCANA');el('elementName',s.element||'—');el('grimoireName','Grimório '+s.rarity);el('xpText',s.xp+' / '+(s.level*100)+' XP');document.getElementById('xpBar').style.width=Math.min(100,s.xp/(s.level*100)*100)+'%';el('hpText',s.hp+' / 100');document.getElementById('hpBar').style.width=s.hp+'%';el('strStat',s.str);el('defStat',s.def);el('magicStat',s.magic);el('agiStat',s.agi);['rStr','rDef','rMagic','rAgi'].forEach((id,i)=>el(id,[s.str,s.def,s.magic,s.agi][i]));el('rankLevel',s.level);el('bookTitle','Grimório '+s.rarity+' de '+(s.element||'Elemento'));el('bookRarity',s.rarity);el('rarityBadge',s.rarity.toUpperCase());el('bookElement',s.element||'—');el('bookLevel','Estágio '+s.bookStage);el('bookIcon',books[Math.min(s.bookStage-1,4)]);el('heldBook',books[Math.min(s.bookStage-1,4)]);el('inventoryBook','Grimório '+s.rarity+' de '+(s.element||''));el('potionCount',s.potions+' unidades');el('battlePlayerHp',s.hp);el('manaText',s.mana+' / 50');el('monsterKills',s.kills||0);el('currentRegion',s.region||'Astéria');el('wolfQuestStatus',questText('wolf',3));el('herbQuestStatus',questText('herb',3));el('deliveryQuestStatus',s.quests.delivery.done?'Concluída':'Disponível');el('wolfQuestBtn',s.quests.wolf.done?'Concluída':s.quests.wolf.accepted?'Em andamento':'Aceitar');el('herbQuestBtn',s.quests.herb.done?'Concluída':s.quests.herb.accepted?'Em andamento':'Aceitar');let wb=document.getElementById('wolfQuestBtn'),hb=document.getElementById('herbQuestBtn');if(wb)wb.disabled=s.quests.wolf.done||s.quests.wolf.accepted;if(hb)hb.disabled=s.quests.herb.done||s.quests.herb.accepted;el('manaText',s.mana+' / 50');document.getElementById('manaBar').style.width=(s.mana/50*100)+'%';}
+function gain(xp,gold){s.xp+=xp;s.gold+=gold;while(s.xp>=s.level*100){s.xp-=s.level*100;s.level++;s.hp=100;s.mana=50;alert('Parabéns! Você alcançou o nível '+s.level+'.')}save()}
+function questText(id,total){let q=s.quests[id];return q.done?'Concluída':q.accepted?'Progresso: '+q.progress+'/'+total+' · Em andamento':'Progresso: 0/'+total+' · Não aceita'}
+function acceptQuest(id){let q=s.quests[id];if(q.done||q.accepted)return;q.accepted=true;save();notify('Missão aceita! Seu progresso será atualizado durante a exploração.')}
+function doQuest(q){if(q==='delivery'){if(s.quests.delivery.done){notify('Essa missão já foi concluída.');return}s.quests.delivery.done=true;gain(25,20);notify('Entrega concluída! +25 XP e +20 Gold.');return}}
+function completeQuest(id,xp,gold){let q=s.quests[id];if(q.accepted&&!q.done&&q.progress>=3){q.done=true;gain(xp,gold);notify('Missão concluída! +'+xp+' XP e +'+gold+' Gold.')}}
+const monsterList=[
+{id:'slime',name:'Slime Verde',icon:'🟢',level:1,rarity:'Comum',region:'Arredores de Astéria',hp:35,attack:5,xp:12,gold:8},
+{id:'wolf',name:'Lobo Arcano',icon:'🐺',level:3,rarity:'Comum',region:'Arredores de Astéria',hp:80,attack:10,xp:30,gold:20},
+{id:'thornling',name:'Broto Espinhoso',icon:'🌱',level:4,rarity:'Incomum',region:'Arredores de Astéria',hp:95,attack:11,xp:38,gold:25},
+{id:'guardian',name:'Guardião Espinhoso',icon:'🌳',level:8,rarity:'Comum',region:'Floresta Sombria',hp:150,attack:16,xp:75,gold:55},
+{id:'webspider',name:'Aranha Tecelã',icon:'🕷️',level:7,rarity:'Comum',region:'Floresta Sombria',hp:125,attack:14,xp:62,gold:42},
+{id:'mossgolem',name:'Golem de Musgo',icon:'🪨',level:10,rarity:'Incomum',region:'Floresta Sombria',hp:210,attack:20,xp:105,gold:75},
+{id:'thornwitch',name:'Bruxa das Raízes',icon:'🧝',level:12,rarity:'Incomum',region:'Floresta Sombria',hp:185,attack:23,xp:115,gold:82},
+{id:'ancienttreant',name:'Ent Ancestral',icon:'🌲',level:18,rarity:'Raro',region:'Floresta Sombria',hp:390,attack:31,xp:230,gold:160},
+{id:'windhare',name:'Lebre dos Ventos',icon:'🐇',level:9,rarity:'Comum',region:'Planície dos Ventos',hp:145,attack:18,xp:82,gold:58},
+{id:'skyhawk',name:'Falcão Celeste',icon:'🦅',level:11,rarity:'Comum',region:'Planície dos Ventos',hp:170,attack:21,xp:95,gold:68},
+{id:'dustspirit',name:'Espírito da Poeira',icon:'🌪️',level:13,rarity:'Incomum',region:'Planície dos Ventos',hp:220,attack:25,xp:130,gold:90},
+{id:'stormlion',name:'Leão da Tempestade',icon:'🦁',level:20,rarity:'Raro',region:'Planície dos Ventos',hp:430,attack:36,xp:260,gold:185},
+{id:'shadowbat',name:'Morcego Sombrio',icon:'🦇',level:14,rarity:'Comum',region:'Caverna Sombria',hp:230,attack:27,xp:145,gold:100},
+{id:'crystalbug',name:'Besouro de Cristal',icon:'🪲',level:16,rarity:'Incomum',region:'Caverna Sombria',hp:285,attack:30,xp:175,gold:125},
+{id:'cavewraith',name:'Espectro da Caverna',icon:'👻',level:23,rarity:'Raro',region:'Caverna Sombria',hp:490,attack:40,xp:310,gold:220},
+{id:'abyssdragon',name:'Draco do Abismo',icon:'🐉',level:30,rarity:'Épico',region:'Caverna Sombria',hp:850,attack:55,xp:600,gold:420},
+{id:'firebeetle',name:'Escaravelho Ígneo',icon:'🔥',level:18,rarity:'Comum',region:'Vulcão Arcano',hp:320,attack:34,xp:195,gold:140},
+{id:'lavahound',name:'Cão de Lava',icon:'🐕‍🦺',level:22,rarity:'Incomum',region:'Vulcão Arcano',hp:430,attack:40,xp:260,gold:185},
+{id:'magmaelemental',name:'Elemental de Magma',icon:'🌋',level:27,rarity:'Raro',region:'Vulcão Arcano',hp:650,attack:48,xp:420,gold:300},
+{id:'phoenixguardian',name:'Guardião Fênix',icon:'🦅',level:35,rarity:'Épico',region:'Vulcão Arcano',hp:1100,attack:65,xp:800,gold:550}
+];
+const monsters=Object.fromEntries(monsterList.map(m=>[m.id,m]));
+const regionNames={outskirts:'Arredores de Astéria',forest:'Floresta Sombria',plains:'Planície dos Ventos',cave:'Caverna Sombria',volcano:'Vulcão Arcano'};
+const regionPools={outskirts:['slime','wolf','thornling'],forest:['guardian','webspider','mossgolem','thornwitch','ancienttreant'],plains:['windhare','skyhawk','dustspirit','stormlion'],cave:['shadowbat','crystalbug','cavewraith','abyssdragon'],volcano:['firebeetle','lavahound','magmaelemental','phoenixguardian']};
+function renderBestiary(){const box=document.getElementById('bestiary');if(!box)return;box.innerHTML=monsterList.map(m=>'<div class="monster-card"><div class="monster-icon">'+m.icon+'</div><h4>'+m.name+'</h4><div class="small">Nível '+m.level+' · <span class="rarity-'+m.rarity.toLowerCase()+'">'+m.rarity+'</span></div><div class="small muted">'+m.region+'</div><div class="small muted">❤️ '+m.hp+' · ⚔️ '+m.attack+'</div><div class="small gold">⭐ '+m.xp+' XP · 🪙 '+m.gold+'</div></div>').join('')}
+function explore(region){const pool=regionPools[region];if(!pool){notify('Região indisponível.');return}s.region=regionNames[region];if(Math.random()<0.22&&s.quests.herb.accepted&&!s.quests.herb.done){s.herbs++;s.quests.herb.progress=Math.min(3,s.herbs);document.getElementById('exploreLog').textContent='Você encontrou uma Erva Mágica! ('+s.quests.herb.progress+'/3)';if(s.quests.herb.progress>=3){s.quests.herb.done=true;gain(35,25);notify('Coleta de Ervas concluída! +35 XP e +25 Gold.')}else{save();notify('Você encontrou uma Erva Mágica!')}return}const candidates=pool.map(id=>monsters[id]);const roll=Math.random();let choices,found;if(roll<0.04){choices=candidates.filter(m=>m.rarity==='Épico')}else if(roll<0.16){choices=candidates.filter(m=>m.rarity==='Raro')}else if(roll<0.38){choices=candidates.filter(m=>m.rarity==='Incomum')}else{choices=candidates.filter(m=>m.rarity==='Comum')}if(!choices.length)choices=candidates;found=choices[Math.floor(Math.random()*choices.length)];document.getElementById('exploreLog').textContent='Você encontrou: '+found.name+'. Prepare-se para a batalha!';startEncounter(found);go('batalhas');save();notify(found.name+' apareceu em '+s.region+'!')}
+function startEncounter(monster){enemyData=monster;enemy=monster.hp;enemyMax=monster.hp;defending=false;document.getElementById('enemyIcon').textContent=monster.icon;document.getElementById('enemyName').textContent=monster.name;document.getElementById('enemyHp').textContent=enemy;document.getElementById('enemyMaxHp').textContent=enemyMax;document.getElementById('battleLog').textContent=monster.name+' apareceu! Escolha sua ação.'}
+function train(type){if(s.energy<10){notify('Energia insuficiente.');return}s.energy-=10;if(type==='physical'){s.str+=2;s.def+=1}else{s.magic+=2;s.agi+=1}save();notify('Treinamento concluído! Seus atributos aumentaram.')}
+function evolveBook(){if(s.bookStage>=5){notify('Seu grimório já alcançou o estágio máximo deste protótipo.');return}if(s.gold<100){notify('Gold insuficiente para evoluir.');return}s.gold-=100;s.bookStage++;s.rarity=['Comum','Incomum','Raro','Lendário','Mítico'][s.bookStage-1];save();notify('Seu grimório evoluiu! Veja a nova aparência na mão do personagem.')}
+function showGrimoire(which){go('grimorios');let msgs={mine:'Você está visualizando seus grimórios equipados.',evolve:'Cada evolução muda a aparência do livro e sua raridade.',enchant:'Sistema de encantamentos: em desenvolvimento.'};document.getElementById('bookDesc').textContent=msgs[which]}
+function buyPotion(){if(s.gold<100){notify('Gold insuficiente.');return}s.gold-=100;s.potions++;save();notify('Poção comprada e enviada ao inventário!')}
+function usePotion(){if(s.potions<=0){notify('Você não possui poções.');return}s.potions--;s.hp=Math.min(100,s.hp+30);save();notify('Poção utilizada: +30 HP.')}
+function resetBattle(){startEncounter(enemyData||monsters.wolf)}
+function battle(action){if(enemy<=0){notify('O inimigo já foi derrotado. Explore novamente para encontrar outro.');return}let msg='';if(action==='attack'){let dmg=8+Math.floor(s.str/3);enemy=Math.max(0,enemy-dmg);msg='Você causou '+dmg+' de dano com um ataque normal.'}else if(action==='defend'){defending=true;msg='Você assumiu uma postura defensiva e reduzirá o próximo dano.'}else if(action==='spell'){if(s.mana<15){notify('Mana insuficiente.');return}if(spellCooldown>0){notify('Sua magia está em recarga.');return}s.mana-=15;let dmg=18+Math.floor(s.magic/2);enemy=Math.max(0,enemy-dmg);spellCooldown=1;msg='Você lançou '+s.element+' Arcano e causou '+dmg+' de dano!'}else if(action==='item'){if(s.potions<1){notify('Você não possui poções.');return}s.potions--;s.hp=Math.min(100,s.hp+30);msg='Você usou uma poção e recuperou vida.'}
+document.getElementById('enemyHp').textContent=enemy;if(enemy<=0){msg+=' '+enemyData.name+' derrotado! +'+enemyData.xp+' XP e +'+enemyData.gold+' Gold.';s.kills=(s.kills||0)+1;if(enemyData.id==='wolf'&&s.quests.wolf.accepted&&!s.quests.wolf.done){s.quests.wolf.progress++;if(s.quests.wolf.progress>=3){s.quests.wolf.done=true;msg+=' Missão Ameaça na Floresta concluída! +60 XP e +40 Gold.';gain(60,40)}}gain(enemyData.xp,enemyData.gold)}else{let dmg=Math.max(2,enemyData.attack-Math.floor(s.def/4));if(defending)dmg=Math.ceil(dmg/2);s.hp=Math.max(0,s.hp-dmg);defending=false;if(spellCooldown>0)spellCooldown--;msg+=' '+enemyData.name+' contra-atacou e causou '+dmg+' de dano.';if(s.hp<=0){msg+=' Você foi derrotado e recuperou-se na cidade.';s.hp=60;go('cidade')}}document.getElementById('battleLog').textContent=msg;save()}
+function sendChat(e){e.preventDefault();let i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;let line=document.createElement('div');line.className='chatline';let b=document.createElement('b');b.textContent=s.name+': ';line.append(b,document.createTextNode(v));document.getElementById('chatlog').append(line);i.value='';document.getElementById('chatlog').scrollTop=9999}
+if(!s.created){document.getElementById('createModal').classList.add('show')}else{document.getElementById('createModal').classList.remove('show')}
+render();
+renderBestiary();
+</script>
+</body>
+</html>
