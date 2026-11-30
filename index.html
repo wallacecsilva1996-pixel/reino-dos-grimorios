@@ -70,6 +70,28 @@ body.auth-locked footer{
 .auth-locked footer{
   display:none;
 }
+
+#authModal{
+  position:fixed;
+  inset:0;
+  width:100%;
+  min-height:100vh;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(5,10,20,.96);
+  z-index:99999;
+  padding:20px;
+}
+
+#authModal.show{
+  display:flex;
+}
+
+#authModal .auth-modal{
+  width:100%;
+  max-width:420px;
+}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
