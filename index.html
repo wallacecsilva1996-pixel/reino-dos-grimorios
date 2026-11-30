@@ -92,6 +92,26 @@ body.auth-locked footer{
   width:100%;
   max-width:420px;
 }
+#authModal{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(5,10,20,.96);
+  z-index:99999;
+}
+
+#authModal.show{
+  display:flex;
+}
+
+.auth-modal{
+  width:100%;
+  max-width:420px;
+  margin:auto;
+}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
