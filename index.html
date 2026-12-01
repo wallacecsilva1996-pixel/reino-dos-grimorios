@@ -253,7 +253,11 @@ window.supabaseClient = window.supabase.createClient(
   </section>
   <section class="page" id="inventario">
    <div class="pagehead"><div><h1>Inventário</h1><p>Seus itens, recursos e consumíveis.</p></div></div>
-   <div class="content"><div class="grid2"><div class="card"><h3>🧪 Poção de Vida</h3><p class="muted small">Recupera 30 pontos de vida.</p><b id="potionCount">2 unidades</b><div><button style="margin-top:9px" onclick="usePotion()">Usar poção</button></div></div><div class="card"><h3>📕 Grimório equipado</h3><p class="muted small" id="inventoryBook">Grimório Comum</p><span class="badge">EQUIPADO</span></div><div class="card"><h3>🔹 Fragmento Arcano</h3><p class="muted small">Material encontrado durante caçadas automáticas. Poderá ser usado em futuras melhorias.</p><b id="fragmentCount">0 unidades</b></div></div><div class="card" style="margin-top:12px"><h3>🎒 Equipamentos e materiais encontrados</h3><p class="small muted">Itens exclusivos das regiões exploradas.</p><div id="lootInventory"><p class="small muted">Nenhum item encontrado ainda.</p></div></div></div>
+   <div class="content">
+    <div class="card"><h3>🛡️ Equipamentos do personagem</h3><p class="small muted">Equipe armas, armaduras e acessórios para aumentar seus atributos. Cada espaço aceita um item do tipo correspondente.</p><div class="grid2" id="equipmentSlots"></div><div class="statline"><b>Atributos recebidos dos equipamentos</b><span class="gold" id="equipmentBonus">+0 em todos</span></div></div>
+    <div class="grid2" style="margin-top:12px"><div class="card"><h3>🧪 Poção de Vida</h3><p class="muted small">Recupera 30 pontos de vida.</p><b id="potionCount">2 unidades</b><div><button style="margin-top:9px" onclick="usePotion()">Usar poção</button></div></div><div class="card"><h3>📕 Grimório equipado</h3><p class="muted small" id="inventoryBook">Grimório Comum</p><span class="badge">EQUIPADO</span></div><div class="card"><h3>🔹 Fragmento Arcano</h3><p class="muted small">Material encontrado durante caçadas automáticas. Poderá ser usado em futuras melhorias.</p><b id="fragmentCount">0 unidades</b></div></div>
+    <div class="card" style="margin-top:12px"><h3>🎒 Equipamentos e materiais encontrados</h3><p class="small muted">Pressione Equipar nos itens de combate. Materiais ficam guardados no inventário.</p><div id="lootInventory"><p class="small muted">Nenhum item encontrado ainda.</p></div></div>
+   </div>
   </section>
   <section class="page" id="loja">
    <div class="pagehead"><div><h1>Loja Arcana</h1><p>Itens especiais para auxiliar sua evolução.</p></div><span class="badge">LOJA</span></div>
@@ -295,9 +299,9 @@ window.supabaseClient = window.supabase.createClient(
 </div>
 <div class="modalback" id="createModal"><div class="modal"><h2>✨ Crie seu Cavaleiro Mágico</h2><p class="muted">Escolha sua aparência. Seu elemento e grimório comum serão sorteados.</p><label>Nome do personagem</label><input id="nameInput" maxlength="18" placeholder="Digite seu nome" style="width:100%;margin:7px 0 14px;padding:10px;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px"><label>Personagem</label><div class="choice" style="margin:8px 0 16px"><button id="femaleBtn" class="primary" onclick="chooseGender('female')">🧙‍♀️ Feminino</button><button id="maleBtn" onclick="chooseGender('male')">🧙‍♂️ Masculino</button></div><button class="primary" style="width:100%" onclick="createCharacter()">Despertar meu grimório</button></div></div>
 <script>
-const defaults={created:false,name:'Aventureira',gender:'female',element:'',rarity:'Comum',bookStage:1,gold:250,energy:80,level:1,xp:0,hp:100,mana:50,str:10,def:10,magic:10,agi:10,potions:2,quests:{wolf:{accepted:false,progress:0,done:false},herb:{accepted:false,progress:0,done:false},delivery:{done:false}},kills:0,herbs:0,region:'Astéria',idleHunt:null,arcaneFragments:0,items:{}};
+const defaults={created:false,name:'Aventureira',gender:'female',element:'',rarity:'Comum',bookStage:1,gold:250,energy:80,level:1,xp:0,hp:100,mana:50,str:10,def:10,magic:10,agi:10,potions:2,quests:{wolf:{accepted:false,progress:0,done:false},herb:{accepted:false,progress:0,done:false},delivery:{done:false}},kills:0,herbs:0,region:'Astéria',idleHunt:null,arcaneFragments:0,items:{},equipped:{}};
 let s={...defaults,...JSON.parse(localStorage.getItem('reinoSave')||'{}')};
-s.quests={...defaults.quests,...(s.quests||{})};s.kills=s.kills||0;s.herbs=s.herbs||0;s.arcaneFragments=s.arcaneFragments||0;s.idleHunt=s.idleHunt||null;s.idleReport=s.idleReport||'';s.idlePending=s.idlePending||null;s.items=s.items||{};
+s.quests={...defaults.quests,...(s.quests||{})};s.kills=s.kills||0;s.herbs=s.herbs||0;s.arcaneFragments=s.arcaneFragments||0;s.idleHunt=s.idleHunt||null;s.idleReport=s.idleReport||'';s.idlePending=s.idlePending||null;s.items=s.items||{};s.equipped=s.equipped||{};
 let enemy=80,enemyMax=80,enemyData={id:'wolf',name:'Lobo Arcano',icon:'🐺',hp:80,attack:10,xp:30,gold:20},defending=false,spellCooldown=0,genderChoice='female';
 const elements=['Fogo','Água','Vento','Terra','Raio','Luz','Trevas','Gelo'];
 const books=['📕','📗','📘','📙','📔'];
@@ -307,7 +311,52 @@ function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function chooseGender(g){genderChoice=g;document.getElementById('femaleBtn').classList.toggle('primary',g==='female');document.getElementById('maleBtn').classList.toggle('primary',g==='male')}
 function createCharacter(){let n=document.getElementById('nameInput').value.trim();if(!n){alert('Digite o nome do personagem.');return}s.created=true;s.name=n;s.gender=genderChoice;s.element=elements[Math.floor(Math.random()*elements.length)];document.getElementById('createModal').classList.remove('show');save();notify('Seu grimório comum de '+s.element+' despertou!');maybeShowIdleRewards()}
-function render(){let el=(id,v)=>{let x=document.getElementById(id);if(x)x.textContent=v};el('goldTop',s.gold);el('energyTop',s.energy);el('levelTop',s.level);el('heroName',s.name);el('avatar',s.gender==='female'?'🧙‍♀️':'🧙‍♂️');el('heroTitle',s.level>=100?'CAVALEIRO ARCANO':'NOVATA ARCANA');el('elementName',s.element||'—');el('grimoireName','Grimório '+s.rarity);el('xpText',s.xp+' / '+(s.level*100)+' XP');document.getElementById('xpBar').style.width=Math.min(100,s.xp/(s.level*100)*100)+'%';el('hpText',s.hp+' / 100');document.getElementById('hpBar').style.width=s.hp+'%';el('strStat',s.str);el('defStat',s.def);el('magicStat',s.magic);el('agiStat',s.agi);['rStr','rDef','rMagic','rAgi'].forEach((id,i)=>el(id,[s.str,s.def,s.magic,s.agi][i]));el('rankLevel',s.level);el('bookTitle','Grimório '+s.rarity+' de '+(s.element||'Elemento'));el('bookRarity',s.rarity);el('rarityBadge',s.rarity.toUpperCase());el('bookElement',s.element||'—');el('bookLevel','Estágio '+s.bookStage);el('bookIcon',books[Math.min(s.bookStage-1,4)]);el('heldBook',books[Math.min(s.bookStage-1,4)]);el('inventoryBook','Grimório '+s.rarity+' de '+(s.element||''));el('potionCount',s.potions+' unidades');el('fragmentCount',s.arcaneFragments+' unidades');el('battlePlayerHp',s.hp);el('manaText',s.mana+' / 50');el('monsterKills',s.kills||0);el('currentRegion',s.region||'Astéria');el('wolfQuestStatus',questText('wolf',3));el('herbQuestStatus',questText('herb',3));el('deliveryQuestStatus',s.quests.delivery.done?'Concluída':'Disponível');el('wolfQuestBtn',s.quests.wolf.done?'Concluída':s.quests.wolf.accepted?'Em andamento':'Aceitar');el('herbQuestBtn',s.quests.herb.done?'Concluída':s.quests.herb.accepted?'Em andamento':'Aceitar');let wb=document.getElementById('wolfQuestBtn'),hb=document.getElementById('herbQuestBtn');if(wb)wb.disabled=s.quests.wolf.done||s.quests.wolf.accepted;if(hb)hb.disabled=s.quests.herb.done||s.quests.herb.accepted;el('manaText',s.mana+' / 50');document.getElementById('manaBar').style.width=(s.mana/50*100)+'%';updateIdlePanel();renderLootInventory();}
+const equipmentSlots={Arma:{key:'weapon',label:'Arma',icon:'⚔️'},Armadura:{key:'armor',label:'Armadura',icon:'🛡️'},Acessório:{key:'accessory',label:'Acessório',icon:'💍'}};
+function getEquipmentBonus(){
+  const bonus={str:0,def:0,magic:0,agi:0};
+  const catalog=Object.values(regionLoot).flat();
+  Object.values(s.equipped||{}).forEach(id=>{
+    const item=catalog.find(x=>x.id===id);
+    if(item&&item.stats)Object.keys(bonus).forEach(stat=>bonus[stat]+=item.stats[stat]||0);
+  });
+  return bonus;
+}
+function getCombatStats(){
+  const b=getEquipmentBonus();
+  return {str:s.str+b.str,def:s.def+b.def,magic:s.magic+b.magic,agi:s.agi+b.agi};
+}
+function formatItemStats(item){
+  const labels={str:'Ataque',def:'Defesa',magic:'Poder mágico',agi:'Agilidade'};
+  return Object.entries(item.stats||{}).map(([k,v])=>'+'+v+' '+labels[k]).join(' · ')||'Sem bônus';
+}
+function equipItem(id){
+  const catalog=Object.values(regionLoot).flat(),item=catalog.find(x=>x.id===id);
+  if(!item||!item.stats||!equipmentSlots[item.type]){notify('Esse item não pode ser equipado.');return}
+  if(((s.items||{})[id]||0)<1){notify('Você não possui esse item.');return}
+  const slot=equipmentSlots[item.type].key;
+  s.equipped=s.equipped||{};
+  s.equipped[slot]=id;
+  save();
+  notify(item.name+' equipado! Seus atributos foram atualizados.');
+}
+function unequipItem(slot){
+  if(!s.equipped||!s.equipped[slot])return;
+  delete s.equipped[slot];
+  save();
+  notify('Equipamento removido.');
+}
+function renderEquipment(){
+  const box=document.getElementById('equipmentSlots');if(!box)return;
+  const catalog=Object.values(regionLoot).flat();
+  box.innerHTML=Object.entries(equipmentSlots).map(([type,slot])=>{
+    const id=(s.equipped||{})[slot.key],item=catalog.find(x=>x.id===id);
+    return '<div class="card"><h3>'+slot.icon+' '+slot.label+'</h3>'+(item?'<div class="loot-row"><span>'+item.icon+' <b>'+item.name+'</b><br><small>'+formatItemStats(item)+'</small></span><button onclick="unequipItem(\''+slot.key+'\')">Remover</button></div>':'<p class="small muted">Espaço vazio</p>')+'</div>';
+  }).join('');
+  const b=getEquipmentBonus();
+  const labels=[['str','Ataque'],['def','Defesa'],['magic','Poder mágico'],['agi','Agilidade']];
+  document.getElementById('equipmentBonus').textContent=labels.filter(([k])=>b[k]>0).map(([k,l])=>'+'+b[k]+' '+l).join(' · ')||'+0 em todos';
+}
+function render(){let el=(id,v)=>{let x=document.getElementById(id);if(x)x.textContent=v};el('goldTop',s.gold);el('energyTop',s.energy);el('levelTop',s.level);el('heroName',s.name);el('avatar',s.gender==='female'?'🧙‍♀️':'🧙‍♂️');el('heroTitle',s.level>=100?'CAVALEIRO ARCANO':'NOVATA ARCANA');el('elementName',s.element||'—');el('grimoireName','Grimório '+s.rarity);el('xpText',s.xp+' / '+(s.level*100)+' XP');document.getElementById('xpBar').style.width=Math.min(100,s.xp/(s.level*100)*100)+'%';el('hpText',s.hp+' / 100');document.getElementById('hpBar').style.width=s.hp+'%';const combatStats=getCombatStats();el('strStat',combatStats.str);el('defStat',combatStats.def);el('magicStat',combatStats.magic);el('agiStat',combatStats.agi);['rStr','rDef','rMagic','rAgi'].forEach((id,i)=>el(id,[combatStats.str,combatStats.def,combatStats.magic,combatStats.agi][i]));el('rankLevel',s.level);el('bookTitle','Grimório '+s.rarity+' de '+(s.element||'Elemento'));el('bookRarity',s.rarity);el('rarityBadge',s.rarity.toUpperCase());el('bookElement',s.element||'—');el('bookLevel','Estágio '+s.bookStage);el('bookIcon',books[Math.min(s.bookStage-1,4)]);el('heldBook',books[Math.min(s.bookStage-1,4)]);el('inventoryBook','Grimório '+s.rarity+' de '+(s.element||''));el('potionCount',s.potions+' unidades');el('fragmentCount',s.arcaneFragments+' unidades');el('battlePlayerHp',s.hp);el('manaText',s.mana+' / 50');el('monsterKills',s.kills||0);el('currentRegion',s.region||'Astéria');el('wolfQuestStatus',questText('wolf',3));el('herbQuestStatus',questText('herb',3));el('deliveryQuestStatus',s.quests.delivery.done?'Concluída':'Disponível');el('wolfQuestBtn',s.quests.wolf.done?'Concluída':s.quests.wolf.accepted?'Em andamento':'Aceitar');el('herbQuestBtn',s.quests.herb.done?'Concluída':s.quests.herb.accepted?'Em andamento':'Aceitar');let wb=document.getElementById('wolfQuestBtn'),hb=document.getElementById('herbQuestBtn');if(wb)wb.disabled=s.quests.wolf.done||s.quests.wolf.accepted;if(hb)hb.disabled=s.quests.herb.done||s.quests.herb.accepted;el('manaText',s.mana+' / 50');document.getElementById('manaBar').style.width=(s.mana/50*100)+'%';updateIdlePanel();renderLootInventory();renderEquipment();}
 function gain(xp,gold){s.xp+=xp;s.gold+=gold;while(s.xp>=s.level*100){s.xp-=s.level*100;s.level++;s.hp=100;s.mana=50;alert('Parabéns! Você alcançou o nível '+s.level+'.')}save()}
 function questText(id,total){let q=s.quests[id];return q.done?'Concluída':q.accepted?'Progresso: '+q.progress+'/'+total+' · Em andamento':'Progresso: 0/'+total+' · Não aceita'}
 function acceptQuest(id){let q=s.quests[id];if(q.done||q.accepted)return;q.accepted=true;save();notify('Missão aceita! Seu progresso será atualizado durante a exploração.')}
@@ -342,26 +391,26 @@ const regionLoot={
   outskirts:[
     {id:'slime_gel',name:'Gelatina de Slime',icon:'🟢',rarity:'Comum',type:'Material'},
     {id:'wolf_fang',name:'Presa de Lobo Arcano',icon:'🦷',rarity:'Incomum',type:'Material'},
-    {id:'rookie_blade',name:'Lâmina do Novato',icon:'🗡️',rarity:'Raro',type:'Arma'}
+    {id:'rookie_blade',name:'Lâmina do Novato',icon:'🗡️',rarity:'Raro',type:'Arma',stats:{str:5}}
   ],
   forest:[
     {id:'living_bark',name:'Casca Viva',icon:'🌿',rarity:'Comum',type:'Material'},
-    {id:'moss_armor',name:'Peitoral de Musgo',icon:'🛡️',rarity:'Incomum',type:'Armadura'},
+    {id:'moss_armor',name:'Peitoral de Musgo',icon:'🛡️',rarity:'Incomum',type:'Armadura',stats:{def:5}},
     {id:'ancient_seed',name:'Semente Ancestral',icon:'🌰',rarity:'Raro',type:'Material'}
   ],
   plains:[
     {id:'wind_feather',name:'Pena dos Ventos',icon:'🪶',rarity:'Comum',type:'Material'},
-    {id:'swift_boots',name:'Botas da Brisa',icon:'🥾',rarity:'Incomum',type:'Acessório'},
-    {id:'storm_talisman',name:'Talismã da Tempestade',icon:'📿',rarity:'Raro',type:'Acessório'}
+    {id:'swift_boots',name:'Botas da Brisa',icon:'🥾',rarity:'Incomum',type:'Acessório',stats:{agi:4}},
+    {id:'storm_talisman',name:'Talismã da Tempestade',icon:'📿',rarity:'Raro',type:'Acessório',stats:{magic:6,agi:2}}
   ],
   cave:[
     {id:'crystal_shard',name:'Lasca de Cristal',icon:'💎',rarity:'Comum',type:'Material'},
-    {id:'shadow_cloak',name:'Manto Sombrio',icon:'🧥',rarity:'Incomum',type:'Armadura'},
-    {id:'abyss_orb',name:'Orbe do Abismo',icon:'🔮',rarity:'Épico',type:'Acessório'}
+    {id:'shadow_cloak',name:'Manto Sombrio',icon:'🧥',rarity:'Incomum',type:'Armadura',stats:{def:8,agi:2}},
+    {id:'abyss_orb',name:'Orbe do Abismo',icon:'🔮',rarity:'Épico',type:'Acessório',stats:{magic:10}}
   ],
   volcano:[
     {id:'ember_core',name:'Núcleo de Brasa',icon:'🔥',rarity:'Comum',type:'Material'},
-    {id:'lava_gauntlet',name:'Manopla de Lava',icon:'🥊',rarity:'Incomum',type:'Armadura'},
+    {id:'lava_gauntlet',name:'Manopla de Lava',icon:'🥊',rarity:'Incomum',type:'Armadura',stats:{str:8,def:3}},
     {id:'phoenix_feather',name:'Pena da Fênix',icon:'🪶',rarity:'Épico',type:'Material'}
   ]
 };
@@ -385,7 +434,10 @@ function renderLootInventory(){
   box.innerHTML=entries.map(([id,qty])=>{
     const item=catalog.find(x=>x.id===id);
     if(!item)return '';
-    return '<div class="loot-row"><span>'+item.icon+' <b>'+item.name+'</b> <small>· '+item.type+' · '+item.rarity+'</small></span><b>×'+qty+'</b></div>';
+    const slot=equipmentSlots[item.type];
+    const equipped=slot&&(s.equipped||{})[slot.key]===id;
+    const button=slot?'<button '+(equipped?'disabled':'')+' onclick="equipItem(\''+id+'\')">'+(equipped?'Equipado':'Equipar')+'</button>':'<span class="small muted">Material</span>';
+    return '<div class="loot-row"><span>'+item.icon+' <b>'+item.name+'</b> <small>· '+item.type+' · '+item.rarity+'</small>'+(item.stats?'<br><small class="gold">'+formatItemStats(item)+'</small>':'')+'<br><small>Quantidade: ×'+qty+'</small></span>'+button+'</div>';
   }).join('');
 }
 function formatPendingDrops(items){
@@ -491,8 +543,8 @@ function showGrimoire(which){go('grimorios');let msgs={mine:'Você está visuali
 function buyPotion(){if(s.gold<100){notify('Gold insuficiente.');return}s.gold-=100;s.potions++;save();notify('Poção comprada e enviada ao inventário!')}
 function usePotion(){if(s.potions<=0){notify('Você não possui poções.');return}s.potions--;s.hp=Math.min(100,s.hp+30);save();notify('Poção utilizada: +30 HP.')}
 function resetBattle(){startEncounter(enemyData||monsters.wolf)}
-function battle(action){if(enemy<=0){notify('O inimigo já foi derrotado. Explore novamente para encontrar outro.');return}let msg='';if(action==='attack'){let dmg=8+Math.floor(s.str/3);enemy=Math.max(0,enemy-dmg);msg='Você causou '+dmg+' de dano com um ataque normal.'}else if(action==='defend'){defending=true;msg='Você assumiu uma postura defensiva e reduzirá o próximo dano.'}else if(action==='spell'){if(s.mana<15){notify('Mana insuficiente.');return}if(spellCooldown>0){notify('Sua magia está em recarga.');return}s.mana-=15;let dmg=18+Math.floor(s.magic/2);enemy=Math.max(0,enemy-dmg);spellCooldown=1;msg='Você lançou '+s.element+' Arcano e causou '+dmg+' de dano!'}else if(action==='item'){if(s.potions<1){notify('Você não possui poções.');return}s.potions--;s.hp=Math.min(100,s.hp+30);msg='Você usou uma poção e recuperou vida.'}
-document.getElementById('enemyHp').textContent=enemy;if(enemy<=0){msg+=' '+enemyData.name+' derrotado! +'+enemyData.xp+' XP e +'+enemyData.gold+' Gold.';s.kills=(s.kills||0)+1;const dropRegion=Object.keys(regionNames).find(key=>regionNames[key]===enemyData.region)||'outskirts';const battleDrop=rollRegionDrop(dropRegion);if(battleDrop){addInventoryItem(battleDrop.id,1);msg+=' Drop: '+battleDrop.name+'!';}if(enemyData.id==='wolf'&&s.quests.wolf.accepted&&!s.quests.wolf.done){s.quests.wolf.progress++;if(s.quests.wolf.progress>=3){s.quests.wolf.done=true;msg+=' Missão Ameaça na Floresta concluída! +60 XP e +40 Gold.';gain(60,40)}}gain(enemyData.xp,enemyData.gold)}else{let dmg=Math.max(2,enemyData.attack-Math.floor(s.def/4));if(defending)dmg=Math.ceil(dmg/2);s.hp=Math.max(0,s.hp-dmg);defending=false;if(spellCooldown>0)spellCooldown--;msg+=' '+enemyData.name+' contra-atacou e causou '+dmg+' de dano.';if(s.hp<=0){msg+=' Você foi derrotado e recuperou-se na cidade.';s.hp=60;go('cidade')}}document.getElementById('battleLog').textContent=msg;save()}
+function battle(action){if(enemy<=0){notify('O inimigo já foi derrotado. Explore novamente para encontrar outro.');return}let msg='';if(action==='attack'){let dmg=8+Math.floor(getCombatStats().str/3);enemy=Math.max(0,enemy-dmg);msg='Você causou '+dmg+' de dano com um ataque normal.'}else if(action==='defend'){defending=true;msg='Você assumiu uma postura defensiva e reduzirá o próximo dano.'}else if(action==='spell'){if(s.mana<15){notify('Mana insuficiente.');return}if(spellCooldown>0){notify('Sua magia está em recarga.');return}s.mana-=15;let dmg=18+Math.floor(getCombatStats().magic/2);enemy=Math.max(0,enemy-dmg);spellCooldown=1;msg='Você lançou '+s.element+' Arcano e causou '+dmg+' de dano!'}else if(action==='item'){if(s.potions<1){notify('Você não possui poções.');return}s.potions--;s.hp=Math.min(100,s.hp+30);msg='Você usou uma poção e recuperou vida.'}
+document.getElementById('enemyHp').textContent=enemy;if(enemy<=0){msg+=' '+enemyData.name+' derrotado! +'+enemyData.xp+' XP e +'+enemyData.gold+' Gold.';s.kills=(s.kills||0)+1;const dropRegion=Object.keys(regionNames).find(key=>regionNames[key]===enemyData.region)||'outskirts';const battleDrop=rollRegionDrop(dropRegion);if(battleDrop){addInventoryItem(battleDrop.id,1);msg+=' Drop: '+battleDrop.name+'!';}if(enemyData.id==='wolf'&&s.quests.wolf.accepted&&!s.quests.wolf.done){s.quests.wolf.progress++;if(s.quests.wolf.progress>=3){s.quests.wolf.done=true;msg+=' Missão Ameaça na Floresta concluída! +60 XP e +40 Gold.';gain(60,40)}}gain(enemyData.xp,enemyData.gold)}else{let dmg=Math.max(2,enemyData.attack-Math.floor(getCombatStats().def/4));if(defending)dmg=Math.ceil(dmg/2);s.hp=Math.max(0,s.hp-dmg);defending=false;if(spellCooldown>0)spellCooldown--;msg+=' '+enemyData.name+' contra-atacou e causou '+dmg+' de dano.';if(s.hp<=0){msg+=' Você foi derrotado e recuperou-se na cidade.';s.hp=60;go('cidade')}}document.getElementById('battleLog').textContent=msg;save()}
 function sendChat(e){e.preventDefault();let i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;let line=document.createElement('div');line.className='chatline';let b=document.createElement('b');b.textContent=s.name+': ';line.append(b,document.createTextNode(v));document.getElementById('chatlog').append(line);i.value='';document.getElementById('chatlog').scrollTop=9999}
 if(!s.created){document.getElementById('createModal').classList.add('show')}else{document.getElementById('createModal').classList.remove('show')}
 async function initializeAuth(){
