@@ -139,7 +139,7 @@ window.supabaseClient = window.supabase.createClient(
   <button class="nav" data-page="rei"><span>👑</span>Rei Mago</button>
   <button class="nav" data-page="esquadrao"><span>🛡️</span>Esquadrões</button>
   <button class="nav" data-page="grimorios"><span>📖</span>Grimórios</button>
-  <button class="nav" data-page="habilidades"><span>✨</span>Habilidades</button>
+  <button class="nav" data-page="habilidades" onclick="go('habilidades')"><span>✨</span>Habilidades</button>
   <button class="nav" data-page="inventario"><span>🎒</span>Inventário</button>
   <button class="nav" data-page="loja"><span>🛍️</span>Loja Arcana</button>
   <button class="nav" data-page="chat"><span>💬</span>Chat Global</button>
@@ -363,7 +363,20 @@ const skillTrees={
 };
 function currentSkills(){return skillTrees[s.element]||[]}
 function learnSkill(id){const skill=currentSkills().find(x=>x.id===id);if(!skill)return;if(s.skills[id]){notify('Você já aprendeu esta habilidade.');return}if(s.level<skill.level){notify('Você precisa alcançar o nível '+skill.level+' para aprender esta habilidade.');return}if(s.skillPoints<1){notify('Você não possui pontos de habilidade.');return}s.skillPoints--;s.skills[id]=true;save();notify(skill.name+' aprendida! Ela já está disponível no Campo de Batalha.')}
-function renderSkills(){const tree=document.getElementById('skillTree');if(!tree)return;const skills=currentSkills();const el=document.getElementById('skillElement');if(el)el.textContent=s.element||'Aguardando despertar';const lvl=document.getElementById('skillLevel');if(lvl)lvl.textContent=s.level;const pts=document.getElementById('skillPoints');if(pts)pts.textContent=s.skillPoints+' '+(s.skillPoints===1?'ponto':'pontos');if(!s.element){tree.innerHTML='<div class="card"><p class="muted">Crie seu personagem para revelar a árvore de habilidades do seu elemento.</p></div>';return}tree.innerHTML=skills.map(skill=>{const learned=!!s.skills[skill.id],locked=s.level<skill.level;const status=learned?'Aprendida':locked?'Requer nível '+skill.level:s.skillPoints>0?'Disponível':'Sem pontos';const button=learned?'<button disabled>Aprendida</button>':locked?'<button disabled>Bloqueada</button>':'<button class="primary" onclick="learnSkill(&quot;'+skill.id+'&quot;)" '+(s.skillPoints<1?'disabled':'')+'>Aprender · 1 ponto</button>';return '<div class="skill-card '+(learned?'learned':locked?'locked':'')+'"><div class="small gold">'+skill.icon+' HABILIDADE ELEMENTAL</div><h3>'+skill.name+'</h3><p>'+skill.desc+'</p><div class="skill-meta">Nível '+skill.level+' · '+skill.mana+' Mana · Poder '+skill.power+'</div><div class="statline"><span>'+status+'</span><b>'+(learned?'✓':'')+'</b></div>'+button+'</div>'}).join('')}
+function renderSkills(){
+ const tree=document.getElementById('skillTree');if(!tree)return;
+ const el=document.getElementById('skillElement');if(el)el.textContent=s.element||'Prévia de todos os elementos';
+ const lvl=document.getElementById('skillLevel');if(lvl)lvl.textContent=s.level||1;
+ const pts=document.getElementById('skillPoints');if(pts)pts.textContent=(s.skillPoints??1)+' '+((s.skillPoints??1)===1?'ponto':'pontos');
+ const preview=!s.element;
+ const entries=preview?Object.entries(skillTrees).flatMap(([element,skills])=>skills.map(skill=>({...skill,treeElement:element}))):currentSkills().map(skill=>({...skill,treeElement:s.element}));
+ tree.innerHTML=entries.map(skill=>{
+  const learned=!preview&&!!s.skills[skill.id],locked=preview||s.level<skill.level;
+  const status=preview?'Prévia · '+skill.treeElement:learned?'Aprendida':locked?'Requer nível '+skill.level:s.skillPoints>0?'Disponível':'Sem pontos';
+  const button=preview?'<button disabled>Crie seu personagem</button>':learned?'<button disabled>Aprendida</button>':locked?'<button disabled>Bloqueada</button>':'<button class="primary" onclick="learnSkill(&quot;'+skill.id+'&quot;)" '+(s.skillPoints<1?'disabled':'')+'>Aprender · 1 ponto</button>';
+  return '<div class="skill-card '+(learned?'learned':locked?'locked':'')+'"><div class="small gold">'+skill.icon+' '+skill.treeElement.toUpperCase()+'</div><h3>'+skill.name+'</h3><p>'+skill.desc+'</p><div class="skill-meta">Nível '+skill.level+' · '+skill.mana+' Mana · Poder '+skill.power+'</div><div class="statline"><span>'+status+'</span><b>'+(learned?'✓':'')+'</b></div>'+button+'</div>';
+ }).join('');
+}
 function renderBattleSkills(){const box=document.getElementById('battleSkills');if(!box)return;const learned=currentSkills().filter(skill=>s.skills[skill.id]);box.innerHTML=learned.length?learned.map(skill=>'<button onclick="battle(&quot;skill:'+skill.id+'&quot;)" '+(s.mana<skill.mana||enemy<=0?'disabled':'')+'>'+skill.icon+' '+skill.name+' · '+skill.mana+' Mana</button>').join(''):'<span class="small muted">Aprenda habilidades na aba Habilidades.</span>'}
 function save(){localStorage.setItem('reinoSave',JSON.stringify(s));render()}
 function notify(msg){document.getElementById('battleLog').textContent=msg;alert(msg)}
