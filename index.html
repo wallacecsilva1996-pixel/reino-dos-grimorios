@@ -296,7 +296,7 @@ window.supabaseClient = window.supabase.createClient(
 <script>
 const defaults={created:false,name:'Aventureira',gender:'female',element:'',rarity:'Comum',bookStage:1,gold:250,energy:80,level:1,xp:0,hp:100,mana:50,str:10,def:10,magic:10,agi:10,potions:2,quests:{wolf:{accepted:false,progress:0,done:false},herb:{accepted:false,progress:0,done:false},delivery:{done:false}},kills:0,herbs:0,region:'Astéria',idleHunt:null,arcaneFragments:0};
 let s={...defaults,...JSON.parse(localStorage.getItem('reinoSave')||'{}')};
-s.quests={...defaults.quests,...(s.quests||{})};s.kills=s.kills||0;s.herbs=s.herbs||0;s.arcaneFragments=s.arcaneFragments||0;s.idleHunt=s.idleHunt||null;
+s.quests={...defaults.quests,...(s.quests||{})};s.kills=s.kills||0;s.herbs=s.herbs||0;s.arcaneFragments=s.arcaneFragments||0;s.idleHunt=s.idleHunt||null;s.idleReport=s.idleReport||'';
 let enemy=80,enemyMax=80,enemyData={id:'wolf',name:'Lobo Arcano',icon:'🐺',hp:80,attack:10,xp:30,gold:20},defending=false,spellCooldown=0,genderChoice='female';
 const elements=['Fogo','Água','Vento','Terra','Raio','Luz','Trevas','Gelo'];
 const books=['📕','📗','📘','📙','📔'];
@@ -341,59 +341,72 @@ const IDLE_KILL_MS=5*60*1000;
 const IDLE_MAX_MS=8*60*60*1000;
 function formatIdleTime(ms){const total=Math.max(0,Math.floor(ms/1000));const h=Math.floor(total/3600),m=Math.floor((total%3600)/60),sec=total%60;return h+'h '+m+'min '+sec+'s'}
 function updateIdlePanel(){
- const status=document.getElementById('idleStatus'),start=document.getElementById('startIdleBtn'),stop=document.getElementById('stopIdleBtn'),select=document.getElementById('idleRegion');
- if(!status)return;
- const active=s.idleHunt&&s.idleHunt.active;
- if(start)start.disabled=!!active;
- if(stop)stop.disabled=!active;
- if(select)select.disabled=!!active;
- if(active){
-  const now=Date.now(),elapsed=Math.min(IDLE_MAX_MS,Math.max(0,now-s.idleHunt.startedAt));
-  status.textContent='🟢 Caçada ativa em '+(regionNames[s.idleHunt.region]||s.idleHunt.region)+'. Tempo decorrido: '+formatIdleTime(elapsed)+'. Limite restante: '+formatIdleTime(IDLE_MAX_MS-elapsed)+'.';
- }else status.textContent='⚪ Nenhuma caçada automática ativa.';
+  const status=document.getElementById('idleStatus'),start=document.getElementById('startIdleBtn'),stop=document.getElementById('stopIdleBtn'),select=document.getElementById('idleRegion');
+  if(!status)return;
+  const active=s.idleHunt&&s.idleHunt.active;
+  if(start)start.disabled=!!active;
+  if(stop)stop.disabled=!active;
+  if(select)select.disabled=!!active;
+  if(active){
+    const now=Date.now(),elapsed=Math.min(IDLE_MAX_MS,Math.max(0,now-s.idleHunt.startedAt));
+    status.textContent='🟢 Caçada ativa em '+(regionNames[s.idleHunt.region]||s.idleHunt.region)+'. Tempo decorrido: '+formatIdleTime(elapsed)+'. Limite restante: '+formatIdleTime(IDLE_MAX_MS-elapsed)+'.';
+  }else status.textContent='⚪ Nenhuma caçada automática ativa.';
+  const report=document.getElementById('idleReport');
+  if(report&&s.idleReport)report.textContent=s.idleReport;
 }
 function applyIdleProgress(showReport){
- const hunt=s.idleHunt;
- if(!hunt||!hunt.active)return '';
- const now=Date.now();
- const sessionElapsed=Math.max(0,now-hunt.startedAt);
- const sessionRemaining=Math.max(0,IDLE_MAX_MS-(hunt.lastProcessedAt-hunt.startedAt));
- const elapsed=Math.min(Math.max(0,now-hunt.lastProcessedAt),sessionRemaining);
- const kills=Math.floor(elapsed/IDLE_KILL_MS);
- if(kills<=0){if(sessionElapsed>=IDLE_MAX_MS)hunt.active=false;return 'Ainda não houve tempo suficiente para concluir uma caçada.';}
- const pool=(regionPools[hunt.region]||regionPools.outskirts).map(id=>monsters[id]);
- let xp=0,gold=0,fragments=0;
- for(let i=0;i<kills;i++){
-  const monster=pool[Math.floor(Math.random()*pool.length)];
-  xp+=monster.xp;gold+=monster.gold;
-  if(Math.random()<0.06)fragments++;
- }
- s.xp+=xp;s.gold+=gold;s.kills=(s.kills||0)+kills;s.arcaneFragments=(s.arcaneFragments||0)+fragments;
- let levels=0;
- while(s.xp>=s.level*100){s.xp-=s.level*100;s.level++;s.hp=100;s.mana=50;levels++;}
- hunt.lastProcessedAt+=kills*IDLE_KILL_MS;
- if(now-hunt.startedAt>=IDLE_MAX_MS||hunt.lastProcessedAt-hunt.startedAt>=IDLE_MAX_MS)hunt.active=false;
- const report='Caçada em '+(regionNames[hunt.region]||hunt.region)+': '+kills+' monstros derrotados, +'+xp+' XP, +'+gold+' Gold e '+fragments+' Fragmento(s) Arcano(s).'+(levels?' Você subiu '+levels+' nível(is)!':'');
- if(showReport){const el=document.getElementById('idleReport');if(el)el.textContent=report;}
- return report;
+  const hunt=s.idleHunt;
+  if(!hunt||!hunt.active)return '';
+  const now=Date.now();
+  const sessionElapsed=Math.max(0,now-hunt.startedAt);
+  const sessionRemaining=Math.max(0,IDLE_MAX_MS-(hunt.lastProcessedAt-hunt.startedAt));
+  const elapsed=Math.min(Math.max(0,now-hunt.lastProcessedAt),sessionRemaining);
+  const kills=Math.floor(elapsed/IDLE_KILL_MS);
+  if(kills<=0){
+    if(sessionElapsed>=IDLE_MAX_MS)hunt.active=false;
+    return 'Ainda não houve tempo suficiente para concluir uma caçada.';
+  }
+  const pool=(regionPools[hunt.region]||regionPools.outskirts).map(id=>monsters[id]);
+  let xp=0,gold=0,fragments=0;
+  for(let i=0;i<kills;i++){
+    const monster=pool[Math.floor(Math.random()*pool.length)];
+    xp+=monster.xp;gold+=monster.gold;
+    if(Math.random()<0.06)fragments++;
+  }
+  s.xp+=xp;s.gold+=gold;s.kills=(s.kills||0)+kills;s.arcaneFragments=(s.arcaneFragments||0)+fragments;
+  let levels=0;
+  while(s.xp>=s.level*100){s.xp-=s.level*100;s.level++;s.hp=100;s.mana=50;levels++;}
+  hunt.lastProcessedAt+=kills*IDLE_KILL_MS;
+  if(now-hunt.startedAt>=IDLE_MAX_MS||hunt.lastProcessedAt-hunt.startedAt>=IDLE_MAX_MS)hunt.active=false;
+  const report='Caçada em '+(regionNames[hunt.region]||hunt.region)+': '+kills+' monstros derrotados, +'+xp+' XP, +'+gold+' Gold e '+fragments+' Fragmento(s) Arcano(s).'+(levels?' Você subiu '+levels+' nível(is)!':'');
+  s.idleReport='Recompensas coletadas ao retornar: '+report;
+  if(showReport){const el=document.getElementById('idleReport');if(el)el.textContent=s.idleReport;}
+  return report;
 }
 function startIdleHunt(){
- if(s.idleHunt&&s.idleHunt.active){notify('Você já está em uma caçada automática.');return;}
- const region=document.getElementById('idleRegion').value;
- if(!regionPools[region]){notify('Escolha uma região válida.');return;}
- const now=Date.now();s.region=regionNames[region];s.idleHunt={active:true,region,startedAt:now,lastProcessedAt:now};
- const report=document.getElementById('idleReport');if(report)report.textContent='Caçada iniciada! Volte depois para coletar as recompensas.';
- save();notify('Caçada automática iniciada em '+s.region+'!');
+  if(s.idleHunt&&s.idleHunt.active){notify('Você já está em uma caçada automática.');return;}
+  const region=document.getElementById('idleRegion').value;
+  if(!regionPools[region]){notify('Escolha uma região válida.');return;}
+  const now=Date.now();s.region=regionNames[region];s.idleHunt={active:true,region,startedAt:now,lastProcessedAt:now};
+  s.idleReport='Caçada iniciada! Volte depois para coletar as recompensas.';
+  const report=document.getElementById('idleReport');if(report)report.textContent=s.idleReport;
+  save();notify('Caçada automática iniciada em '+s.region+'!');
 }
 function stopIdleHunt(){
- if(!s.idleHunt||!s.idleHunt.active){notify('Não há caçada automática ativa.');return;}
- const report=applyIdleProgress(true);s.idleHunt.active=false;save();notify(report+' Caçada encerrada.');
+  if(!s.idleHunt||!s.idleHunt.active){notify('Não há caçada automática ativa.');return;}
+  const report=applyIdleProgress(true);
+  s.idleHunt.active=false;
+  if(report&&report.startsWith('Ainda não'))s.idleReport=report;
+  save();notify(report+' Caçada encerrada.');
 }
 function processOfflineHunt(){
- if(!s.idleHunt||!s.idleHunt.active)return;
- const report=applyIdleProgress(true);
- if(report&&report.startsWith('Caçada em')){const el=document.getElementById('idleReport');if(el)el.textContent='Recompensas coletadas ao retornar: '+report;}
- localStorage.setItem('reinoSave',JSON.stringify(s));
+  if(!s.idleHunt||!s.idleHunt.active)return;
+  const report=applyIdleProgress(true);
+  if(report&&report.startsWith('Ainda não')){
+    if(Date.now()-s.idleHunt.startedAt>=IDLE_MAX_MS)s.idleHunt.active=false;
+    if(!s.idleReport)s.idleReport='Caçada ativa. Ainda não passou tempo suficiente para receber recompensas.';
+  }
+  localStorage.setItem('reinoSave',JSON.stringify(s));
 }
 function renderBestiary(){const box=document.getElementById('bestiary');if(!box)return;box.innerHTML=monsterList.map(m=>'<div class="monster-card"><div class="monster-icon">'+m.icon+'</div><h4>'+m.name+'</h4><div class="small">Nível '+m.level+' · <span class="rarity-'+m.rarity.toLowerCase()+'">'+m.rarity+'</span></div><div class="small muted">'+m.region+'</div><div class="small muted">❤️ '+m.hp+' · ⚔️ '+m.attack+'</div><div class="small gold">⭐ '+m.xp+' XP · 🪙 '+m.gold+'</div></div>').join('')}
 function explore(region){const pool=regionPools[region];if(!pool){notify('Região indisponível.');return}s.region=regionNames[region];if(Math.random()<0.22&&s.quests.herb.accepted&&!s.quests.herb.done){s.herbs++;s.quests.herb.progress=Math.min(3,s.herbs);document.getElementById('exploreLog').textContent='Você encontrou uma Erva Mágica! ('+s.quests.herb.progress+'/3)';if(s.quests.herb.progress>=3){s.quests.herb.done=true;gain(35,25);notify('Coleta de Ervas concluída! +35 XP e +25 Gold.')}else{save();notify('Você encontrou uma Erva Mágica!')}return}const candidates=pool.map(id=>monsters[id]);const roll=Math.random();let choices,found;if(roll<0.04){choices=candidates.filter(m=>m.rarity==='Épico')}else if(roll<0.16){choices=candidates.filter(m=>m.rarity==='Raro')}else if(roll<0.38){choices=candidates.filter(m=>m.rarity==='Incomum')}else{choices=candidates.filter(m=>m.rarity==='Comum')}if(!choices.length)choices=candidates;found=choices[Math.floor(Math.random()*choices.length)];document.getElementById('exploreLog').textContent='Você encontrou: '+found.name+'. Prepare-se para a batalha!';startEncounter(found);go('batalhas');save();notify(found.name+' apareceu em '+s.region+'!')}
