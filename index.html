@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101522">
-<title>Reino dos Grimórios — Protótipo 0.5</title>
+<title>Reino dos Grimórios — Protótipo 0.6 com Skills</title>
 <style>
 :root{--bg:#0b101a;--panel:#151d2b;--panel2:#1c2738;--line:#34445d;--gold:#e8c66f;--gold2:#a9843d;--text:#f3f0e7;--muted:#aab6c8;--green:#6bd6a1;--red:#f07d7d;--blue:#78b9f5}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#29354b 0,#0b101a 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -24,12 +24,12 @@ main{min-width:0}.page{display:none}.page.active{display:block}.pagehead{padding
 .quest{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .monster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.monster-card{background:#182333;border:1px solid #35445b;border-radius:12px;padding:11px;min-width:0}.monster-card .monster-icon{font-size:30px}.monster-card h4{margin:4px 0;font-size:13px}.rarity-comum{color:#c7d1df}.rarity-incomum{color:#6bd6a1}.rarity-raro{color:#78b9f5}.rarity-épico{color:#d5a0ff}.rarity-lendário{color:#ffb84d}.loot-row{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;margin:6px 0;background:#182333;border:1px solid #35445b;border-radius:9px}.loot-row small{color:var(--muted)}@media(max-width:680px){.monster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.quest+.quest{margin-top:10px}.quest p{margin:3px 0;color:var(--muted);font-size:12px}
 .badge{font-size:10px;border:1px solid #6b5835;color:var(--gold);padding:3px 7px;border-radius:99px;white-space:nowrap}
-.chatlog{height:230px;overflow:auto;background:#0e1622;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:12px}.chatline{margin:5px 0}.chatline b{color:var(--gold)}.chatform{display:flex;gap:6px;margin-top:8px}.chatform input{flex:1;min-width:0;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px;padding:9px}
+.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.skill-card{background:#182333;border:1px solid #35445b;border-radius:12px;padding:12px;min-width:0}.skill-card h3{margin:0 0 5px;font-size:14px}.skill-card .skill-meta{font-size:11px;color:var(--muted);margin:5px 0 9px}.skill-card.learned{border-color:#6b8e70}.skill-card.locked{opacity:.72}.skill-card p{font-size:12px;color:var(--muted);min-height:34px;margin:5px 0}.skill-points{display:inline-block;background:#3b3020;border:1px solid #8a6b37;color:var(--gold);padding:5px 9px;border-radius:99px;font-size:12px}.battle-skills{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.battle-skills button{font-size:12px}.chatlog{height:230px;overflow:auto;background:#0e1622;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:12px}.chatline{margin:5px 0}.chatline b{color:var(--gold)}.chatform{display:flex;gap:6px;margin-top:8px}.chatform input{flex:1;min-width:0;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px;padding:9px}
 .right{padding:14px;height:max-content;position:sticky;top:82px}.right h3{margin:2px 0 12px}.right .card{padding:11px;margin-bottom:10px}
 .modalback{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:16px}.modalback.show{display:flex}.modal{max-width:520px;width:100%;background:#182333;border:1px solid var(--gold2);border-radius:16px;padding:20px}.modal h2{margin-top:0}.choice{display:flex;gap:8px}.choice button{flex:1}
 footer{text-align:center;color:#75849b;font-size:11px;padding:20px}
 @media(max-width:1000px){.app{grid-template-columns:180px minmax(0,1fr)}.right{display:none}}
-@media(max-width:680px){header{padding:10px 12px;align-items:flex-start;flex-direction:column}.app{display:block;padding:9px}.sidebar{position:static;margin-bottom:10px;display:flex;overflow:auto;gap:4px;padding:7px}.navtitle{display:none}.nav{white-space:nowrap;width:auto;margin:0;padding:8px 10px}.nav span{width:auto;margin-right:4px}.panel{margin-bottom:10px}.content{padding:12px}.pagehead{padding:14px}.hero{grid-template-columns:1fr}.avatarbox{min-height:245px}.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.pagehead h1{font-size:19px}}
+@media(max-width:680px){.skill-grid{grid-template-columns:1fr}.battle-skills button{flex:1 1 100%}header{padding:10px 12px;align-items:flex-start;flex-direction:column}.app{display:block;padding:9px}.sidebar{position:static;margin-bottom:10px;display:flex;overflow:auto;gap:4px;padding:7px}.navtitle{display:none}.nav{white-space:nowrap;width:auto;margin:0;padding:8px 10px}.nav span{width:auto;margin-right:4px}.panel{margin-bottom:10px}.content{padding:12px}.pagehead{padding:14px}.hero{grid-template-columns:1fr}.avatarbox{min-height:245px}.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.pagehead h1{font-size:19px}}
 body.auth-locked header,
 body.auth-locked aside,
 body.auth-locked main,
@@ -124,7 +124,7 @@ window.supabaseClient = window.supabase.createClient(
 </head>
 <body class="auth-locked">
 <header>
- <div class="brand">✦ REINO DOS GRIMÓRIOS <small>CRÔNICAS DE ASTÉRIA · PROTÓTIPO 0.5</small></div>
+ <div class="brand">✦ REINO DOS GRIMÓRIOS <small>CRÔNICAS DE ASTÉRIA · PROTÓTIPO 0.6</small></div>
  <div class="topstats"><button id="logoutBtn" onclick="logoutAccount()" style="display:none">Sair</button><span class="pill">🪙 <b id="goldTop">250</b> Gold</span><span class="pill">⚡ <b id="energyTop">80</b>/100 Energia</span><span class="pill">⭐ Nível <b id="levelTop">1</b></span></div>
 </header>
 <div class="app">
@@ -139,6 +139,7 @@ window.supabaseClient = window.supabase.createClient(
   <button class="nav" data-page="rei"><span>👑</span>Rei Mago</button>
   <button class="nav" data-page="esquadrao"><span>🛡️</span>Esquadrões</button>
   <button class="nav" data-page="grimorios"><span>📖</span>Grimórios</button>
+  <button class="nav" data-page="habilidades"><span>✨</span>Habilidades</button>
   <button class="nav" data-page="inventario"><span>🎒</span>Inventário</button>
   <button class="nav" data-page="loja"><span>🛍️</span>Loja Arcana</button>
   <button class="nav" data-page="chat"><span>💬</span>Chat Global</button>
@@ -219,8 +220,8 @@ window.supabaseClient = window.supabase.createClient(
      <div class="card avatarbox"><div style="font-size:70px">🧙‍♂️</div><b>Seu Cavaleiro</b><span class="small muted">HP <span id="battlePlayerHp">100</span>/100</span></div>
      <div class="card avatarbox"><div style="font-size:70px" id="enemyIcon">🐺</div><b id="enemyName">Lobo Arcano</b><span class="small muted">HP <span id="enemyHp">80</span>/<span id="enemyMaxHp">80</span></span></div>
     </div>
-    <div class="card" style="margin-top:12px"><h3>⚔️ Ações de combate</h3><div class="actions"><button class="primary" onclick="battle('attack')">Ataque normal</button><button onclick="battle('defend')">Defender</button><button onclick="battle('spell')">Magia · 15 Mana</button><button onclick="battle('item')">Poção</button></div><p class="small muted" id="battleLog">Um lobo arcano apareceu! Escolha sua ação.</p><div class="statline"><span>Mana</span><b id="manaText">50 / 50</b></div><div class="bar"><i id="manaBar" style="width:100%"></i></div><button class="ghost" style="margin-top:10px" onclick="resetBattle()">Novo adversário</button></div>
-    <div class="notice">Regras: ataque normal não consome mana; defesa reduz o dano recebido; magias consomem mana e têm recarga; a agilidade define a prioridade dos turnos. Habilidades e itens serão ampliados nas próximas versões.</div>
+    <div class="card" style="margin-top:12px"><h3>⚔️ Ações de combate</h3><div class="actions"><button class="primary" onclick="battle('attack')">Ataque normal</button><button onclick="battle('defend')">Defender</button><button onclick="battle('spell')">Magia · 15 Mana</button><button onclick="battle('item')">Poção</button></div><div class="small muted" style="margin-top:12px">✨ Habilidades aprendidas</div><div id="battleSkills" class="battle-skills"><span class="small muted">Aprenda habilidades na aba Habilidades.</span></div><p class="small muted" id="battleLog">Um lobo arcano apareceu! Escolha sua ação.</p><div class="statline"><span>Mana</span><b id="manaText">50 / 50</b></div><div class="bar"><i id="manaBar" style="width:100%"></i></div><button class="ghost" style="margin-top:10px" onclick="resetBattle()">Novo adversário</button></div>
+    <div class="notice">Regras: ataque normal não consome mana; defesa reduz o dano recebido; magias consomem mana e têm recarga; a agilidade define a prioridade dos turnos. As habilidades elementais podem ser aprendidas na árvore de habilidades.</div>
    </div>
   </section>
   <section class="page" id="rei">
@@ -249,6 +250,19 @@ window.supabaseClient = window.supabase.createClient(
     </div>
     <div class="card" style="margin-top:12px" id="grimoireDetail"><h3>📕 Seu grimório equipado</h3><div class="item"><div class="ico" id="bookIcon">📕</div><div class="grow"><strong id="bookTitle">Grimório Comum</strong><span class="small muted" id="bookDesc">Um livro recém-despertado, ligado ao seu elemento.</span></div><span class="badge" id="bookRarity">Comum</span></div><div class="statline"><span>Elemento original</span><b id="bookElement">Ainda será sorteado</b></div><div class="statline"><span>Evolução</span><b id="bookLevel">Estágio 1</b></div><div class="actions"><button class="primary" onclick="evolveBook()">Evoluir grimório · 100 Gold</button><button onclick="notify('Encantamentos serão desbloqueados em uma próxima etapa.')">Aplicar encantamento</button></div><div class="notice">Ao evoluir, o grimório muda visualmente na mão da personagem. O elemento original permanece; elementos secundários poderão ser adicionados mais tarde.</div></div>
     <div class="card" style="margin-top:12px"><h3>🏆 Coleção de raridades</h3><div class="statline"><span>Comum</span><b>Inicial</b></div><div class="statline"><span>Incomum</span><b class="muted">Bloqueado</b></div><div class="statline"><span>Raro</span><b class="muted">Bloqueado</b></div><div class="statline"><span>Lendário</span><b class="muted">Bloqueado</b></div><div class="statline"><span>Mítico</span><b class="muted">Bloqueado</b></div></div>
+   </div>
+  </section>
+  <section class="page" id="habilidades">
+   <div class="pagehead"><div><h1>Árvore de Habilidades</h1><p>Desperte técnicas exclusivas do elemento do seu grimório.</p></div><span class="badge">MAGIA ELEMENTAL</span></div>
+   <div class="content">
+    <div class="card">
+     <div class="statline"><span>Elemento do grimório</span><b id="skillElement">Aguardando despertar</b></div>
+     <div class="statline"><span>Nível do personagem</span><b id="skillLevel">1</b></div>
+     <div class="statline"><span>Pontos disponíveis</span><b class="skill-points" id="skillPoints">1 ponto</b></div>
+     <p class="small muted">Você começa com 1 ponto de habilidade. Cada novo nível concede mais 1 ponto. Escolha com cuidado: cada habilidade aprendida é permanente neste protótipo.</p>
+    </div>
+    <div id="skillTree" class="skill-grid"></div>
+    <div class="notice">As habilidades aprendidas aparecem também no Campo de Batalha. Cada técnica consome mana e causa dano baseado no seu poder mágico.</div>
    </div>
   </section>
   <section class="page" id="inventario">
@@ -299,12 +313,58 @@ window.supabaseClient = window.supabase.createClient(
 </div>
 <div class="modalback" id="createModal"><div class="modal"><h2>✨ Crie seu Cavaleiro Mágico</h2><p class="muted">Escolha sua aparência. Seu elemento e grimório comum serão sorteados.</p><label>Nome do personagem</label><input id="nameInput" maxlength="18" placeholder="Digite seu nome" style="width:100%;margin:7px 0 14px;padding:10px;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px"><label>Personagem</label><div class="choice" style="margin:8px 0 16px"><button id="femaleBtn" class="primary" onclick="chooseGender('female')">🧙‍♀️ Feminino</button><button id="maleBtn" onclick="chooseGender('male')">🧙‍♂️ Masculino</button></div><button class="primary" style="width:100%" onclick="createCharacter()">Despertar meu grimório</button></div></div>
 <script>
-const defaults={created:false,name:'Aventureira',gender:'female',element:'',rarity:'Comum',bookStage:1,gold:250,energy:80,level:1,xp:0,hp:100,mana:50,str:10,def:10,magic:10,agi:10,potions:2,quests:{wolf:{accepted:false,progress:0,done:false},herb:{accepted:false,progress:0,done:false},delivery:{done:false}},kills:0,herbs:0,region:'Astéria',idleHunt:null,arcaneFragments:0,items:{},equipped:{}};
+const defaults={created:false,name:'Aventureira',gender:'female',element:'',rarity:'Comum',bookStage:1,gold:250,energy:80,level:1,xp:0,hp:100,mana:50,str:10,def:10,magic:10,agi:10,potions:2,quests:{wolf:{accepted:false,progress:0,done:false},herb:{accepted:false,progress:0,done:false},delivery:{done:false}},kills:0,herbs:0,region:'Astéria',idleHunt:null,arcaneFragments:0,items:{},equipped:{},skillPoints:1,skills:{}};
 let s={...defaults,...JSON.parse(localStorage.getItem('reinoSave')||'{}')};
-s.quests={...defaults.quests,...(s.quests||{})};s.kills=s.kills||0;s.herbs=s.herbs||0;s.arcaneFragments=s.arcaneFragments||0;s.idleHunt=s.idleHunt||null;s.idleReport=s.idleReport||'';s.idlePending=s.idlePending||null;s.items=s.items||{};s.equipped=s.equipped||{};
+s.quests={...defaults.quests,...(s.quests||{})};s.kills=s.kills||0;s.herbs=s.herbs||0;s.arcaneFragments=s.arcaneFragments||0;s.idleHunt=s.idleHunt||null;s.idleReport=s.idleReport||'';s.idlePending=s.idlePending||null;s.items=s.items||{};s.equipped=s.equipped||{};s.skills=s.skills||{};s.skillPoints=Number.isFinite(s.skillPoints)?s.skillPoints:1;
 let enemy=80,enemyMax=80,enemyData={id:'wolf',name:'Lobo Arcano',icon:'🐺',hp:80,attack:10,xp:30,gold:20},defending=false,spellCooldown=0,genderChoice='female';
 const elements=['Fogo','Água','Vento','Terra','Raio','Luz','Trevas','Gelo'];
 const books=['📕','📗','📘','📙','📔'];
+const skillTrees={
+ 'Fogo':[
+  {id:'fire_spark',name:'Faísca Flamejante',icon:'🔥',level:1,mana:8,power:18,desc:'Uma rajada rápida de fogo.'},
+  {id:'fire_burst',name:'Explosão Ígnea',icon:'💥',level:10,mana:16,power:34,desc:'Uma explosão de chamas concentradas.'},
+  {id:'fire_dragon',name:'Dragão de Chamas',icon:'🐉',level:25,mana:25,power:58,desc:'Invoca a força de um dragão flamejante.'}
+ ],
+ 'Água':[
+  {id:'water_drop',name:'Lança d’Água',icon:'💧',level:1,mana:8,power:18,desc:'Dispara um jato de água pressurizada.'},
+  {id:'water_wave',name:'Onda Arcana',icon:'🌊',level:10,mana:16,power:34,desc:'Uma onda mágica atinge o adversário.'},
+  {id:'water_torrent',name:'Torrente Abissal',icon:'🔱',level:25,mana:25,power:58,desc:'Libera uma torrente de energia aquática.'}
+ ],
+ 'Vento':[
+  {id:'wind_blade',name:'Lâmina de Vento',icon:'🌬️',level:1,mana:8,power:18,desc:'Uma lâmina de ar corta o inimigo.'},
+  {id:'wind_cyclone',name:'Ciclone',icon:'🌀',level:10,mana:16,power:34,desc:'Um redemoinho de vento atinge o alvo.'},
+  {id:'wind_storm',name:'Tempestade Celeste',icon:'🌪️',level:25,mana:25,power:58,desc:'Uma tempestade de energia envolve o inimigo.'}
+ ],
+ 'Terra':[
+  {id:'earth_stone',name:'Pedra Arcana',icon:'🪨',level:1,mana:8,power:18,desc:'Arremessa uma pedra envolvida em magia.'},
+  {id:'earth_spike',name:'Espinhos da Terra',icon:'⛰️',level:10,mana:16,power:34,desc:'Espinhos mágicos emergem sob o alvo.'},
+  {id:'earthquake',name:'Ruptura Sísmica',icon:'🌋',level:25,mana:25,power:58,desc:'Uma poderosa onda sísmica atinge o inimigo.'}
+ ],
+ 'Raio':[
+  {id:'lightning_bolt',name:'Centelha Elétrica',icon:'⚡',level:1,mana:8,power:18,desc:'Um raio veloz atinge o adversário.'},
+  {id:'lightning_chain',name:'Corrente Elétrica',icon:'🔗',level:10,mana:16,power:34,desc:'Uma descarga intensa percorre o alvo.'},
+  {id:'thunderfall',name:'Queda do Trovão',icon:'🌩️',level:25,mana:25,power:58,desc:'Um trovão arcano concentra grande poder.'}
+ ],
+ 'Luz':[
+  {id:'light_ray',name:'Raio Sagrado',icon:'✨',level:1,mana:8,power:18,desc:'Um feixe de luz atinge o inimigo.'},
+  {id:'light_lance',name:'Lança Radiante',icon:'🌟',level:10,mana:16,power:34,desc:'Uma lança luminosa perfura a defesa.'},
+  {id:'solar_burst',name:'Explosão Solar',icon:'☀️',level:25,mana:25,power:58,desc:'Uma descarga de energia solar.'}
+ ],
+ 'Trevas':[
+  {id:'dark_orb',name:'Orbe Sombrio',icon:'🌑',level:1,mana:8,power:18,desc:'Uma esfera de energia sombria.'},
+  {id:'dark_claw',name:'Garras das Trevas',icon:'🖤',level:10,mana:16,power:34,desc:'Garras mágicas rasgam a energia do alvo.'},
+  {id:'void_burst',name:'Ruptura do Vazio',icon:'🌌',level:25,mana:25,power:58,desc:'Uma ruptura de energia das trevas.'}
+ ],
+ 'Gelo':[
+  {id:'ice_shard',name:'Estilhaço de Gelo',icon:'❄️',level:1,mana:8,power:18,desc:'Um fragmento congelante atinge o alvo.'},
+  {id:'ice_lance',name:'Lança Glacial',icon:'🧊',level:10,mana:16,power:34,desc:'Uma lança de gelo concentrado.'},
+  {id:'blizzard',name:'Nevasca Arcana',icon:'🌨️',level:25,mana:25,power:58,desc:'Uma nevasca mágica envolve o adversário.'}
+ ]
+};
+function currentSkills(){return skillTrees[s.element]||[]}
+function learnSkill(id){const skill=currentSkills().find(x=>x.id===id);if(!skill)return;if(s.skills[id]){notify('Você já aprendeu esta habilidade.');return}if(s.level<skill.level){notify('Você precisa alcançar o nível '+skill.level+' para aprender esta habilidade.');return}if(s.skillPoints<1){notify('Você não possui pontos de habilidade.');return}s.skillPoints--;s.skills[id]=true;save();notify(skill.name+' aprendida! Ela já está disponível no Campo de Batalha.')}
+function renderSkills(){const tree=document.getElementById('skillTree');if(!tree)return;const skills=currentSkills();const el=document.getElementById('skillElement');if(el)el.textContent=s.element||'Aguardando despertar';const lvl=document.getElementById('skillLevel');if(lvl)lvl.textContent=s.level;const pts=document.getElementById('skillPoints');if(pts)pts.textContent=s.skillPoints+' '+(s.skillPoints===1?'ponto':'pontos');if(!s.element){tree.innerHTML='<div class="card"><p class="muted">Crie seu personagem para revelar a árvore de habilidades do seu elemento.</p></div>';return}tree.innerHTML=skills.map(skill=>{const learned=!!s.skills[skill.id],locked=s.level<skill.level;const status=learned?'Aprendida':locked?'Requer nível '+skill.level:s.skillPoints>0?'Disponível':'Sem pontos';const button=learned?'<button disabled>Aprendida</button>':locked?'<button disabled>Bloqueada</button>':'<button class="primary" onclick="learnSkill(&quot;'+skill.id+'&quot;)" '+(s.skillPoints<1?'disabled':'')+'>Aprender · 1 ponto</button>';return '<div class="skill-card '+(learned?'learned':locked?'locked':'')+'"><div class="small gold">'+skill.icon+' HABILIDADE ELEMENTAL</div><h3>'+skill.name+'</h3><p>'+skill.desc+'</p><div class="skill-meta">Nível '+skill.level+' · '+skill.mana+' Mana · Poder '+skill.power+'</div><div class="statline"><span>'+status+'</span><b>'+(learned?'✓':'')+'</b></div>'+button+'</div>'}).join('')}
+function renderBattleSkills(){const box=document.getElementById('battleSkills');if(!box)return;const learned=currentSkills().filter(skill=>s.skills[skill.id]);box.innerHTML=learned.length?learned.map(skill=>'<button onclick="battle(&quot;skill:'+skill.id+'&quot;)" '+(s.mana<skill.mana||enemy<=0?'disabled':'')+'>'+skill.icon+' '+skill.name+' · '+skill.mana+' Mana</button>').join(''):'<span class="small muted">Aprenda habilidades na aba Habilidades.</span>'}
 function save(){localStorage.setItem('reinoSave',JSON.stringify(s));render()}
 function notify(msg){document.getElementById('battleLog').textContent=msg;alert(msg)}
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
@@ -334,7 +394,7 @@ function equipItem(id){
   if(!item||!item.stats||!equipmentSlots[item.type]){notify('Esse item não pode ser equipado.');return}
   if(((s.items||{})[id]||0)<1){notify('Você não possui esse item.');return}
   const slot=equipmentSlots[item.type].key;
-  s.equipped=s.equipped||{};
+  s.equipped=s.equipped||{};s.skills=s.skills||{};s.skillPoints=Number.isFinite(s.skillPoints)?s.skillPoints:1;
   s.equipped[slot]=id;
   save();
   notify(item.name+' equipado! Seus atributos foram atualizados.');
@@ -356,8 +416,8 @@ function renderEquipment(){
   const labels=[['str','Ataque'],['def','Defesa'],['magic','Poder mágico'],['agi','Agilidade']];
   document.getElementById('equipmentBonus').textContent=labels.filter(([k])=>b[k]>0).map(([k,l])=>'+'+b[k]+' '+l).join(' · ')||'+0 em todos';
 }
-function render(){let el=(id,v)=>{let x=document.getElementById(id);if(x)x.textContent=v};el('goldTop',s.gold);el('energyTop',s.energy);el('levelTop',s.level);el('heroName',s.name);el('avatar',s.gender==='female'?'🧙‍♀️':'🧙‍♂️');el('heroTitle',s.level>=100?'CAVALEIRO ARCANO':'NOVATA ARCANA');el('elementName',s.element||'—');el('grimoireName','Grimório '+s.rarity);el('xpText',s.xp+' / '+(s.level*100)+' XP');document.getElementById('xpBar').style.width=Math.min(100,s.xp/(s.level*100)*100)+'%';el('hpText',s.hp+' / 100');document.getElementById('hpBar').style.width=s.hp+'%';const combatStats=getCombatStats();el('strStat',combatStats.str);el('defStat',combatStats.def);el('magicStat',combatStats.magic);el('agiStat',combatStats.agi);['rStr','rDef','rMagic','rAgi'].forEach((id,i)=>el(id,[combatStats.str,combatStats.def,combatStats.magic,combatStats.agi][i]));el('rankLevel',s.level);el('bookTitle','Grimório '+s.rarity+' de '+(s.element||'Elemento'));el('bookRarity',s.rarity);el('rarityBadge',s.rarity.toUpperCase());el('bookElement',s.element||'—');el('bookLevel','Estágio '+s.bookStage);el('bookIcon',books[Math.min(s.bookStage-1,4)]);el('heldBook',books[Math.min(s.bookStage-1,4)]);el('inventoryBook','Grimório '+s.rarity+' de '+(s.element||''));el('potionCount',s.potions+' unidades');el('fragmentCount',s.arcaneFragments+' unidades');el('battlePlayerHp',s.hp);el('manaText',s.mana+' / 50');el('monsterKills',s.kills||0);el('currentRegion',s.region||'Astéria');el('wolfQuestStatus',questText('wolf',3));el('herbQuestStatus',questText('herb',3));el('deliveryQuestStatus',s.quests.delivery.done?'Concluída':'Disponível');el('wolfQuestBtn',s.quests.wolf.done?'Concluída':s.quests.wolf.accepted?'Em andamento':'Aceitar');el('herbQuestBtn',s.quests.herb.done?'Concluída':s.quests.herb.accepted?'Em andamento':'Aceitar');let wb=document.getElementById('wolfQuestBtn'),hb=document.getElementById('herbQuestBtn');if(wb)wb.disabled=s.quests.wolf.done||s.quests.wolf.accepted;if(hb)hb.disabled=s.quests.herb.done||s.quests.herb.accepted;el('manaText',s.mana+' / 50');document.getElementById('manaBar').style.width=(s.mana/50*100)+'%';updateIdlePanel();renderLootInventory();renderEquipment();}
-function gain(xp,gold){s.xp+=xp;s.gold+=gold;while(s.xp>=s.level*100){s.xp-=s.level*100;s.level++;s.hp=100;s.mana=50;alert('Parabéns! Você alcançou o nível '+s.level+'.')}save()}
+function render(){let el=(id,v)=>{let x=document.getElementById(id);if(x)x.textContent=v};el('goldTop',s.gold);el('energyTop',s.energy);el('levelTop',s.level);el('heroName',s.name);el('avatar',s.gender==='female'?'🧙‍♀️':'🧙‍♂️');el('heroTitle',s.level>=100?'CAVALEIRO ARCANO':'NOVATA ARCANA');el('elementName',s.element||'—');el('grimoireName','Grimório '+s.rarity);el('xpText',s.xp+' / '+(s.level*100)+' XP');document.getElementById('xpBar').style.width=Math.min(100,s.xp/(s.level*100)*100)+'%';el('hpText',s.hp+' / 100');document.getElementById('hpBar').style.width=s.hp+'%';const combatStats=getCombatStats();el('strStat',combatStats.str);el('defStat',combatStats.def);el('magicStat',combatStats.magic);el('agiStat',combatStats.agi);['rStr','rDef','rMagic','rAgi'].forEach((id,i)=>el(id,[combatStats.str,combatStats.def,combatStats.magic,combatStats.agi][i]));el('rankLevel',s.level);el('bookTitle','Grimório '+s.rarity+' de '+(s.element||'Elemento'));el('bookRarity',s.rarity);el('rarityBadge',s.rarity.toUpperCase());el('bookElement',s.element||'—');el('bookLevel','Estágio '+s.bookStage);el('bookIcon',books[Math.min(s.bookStage-1,4)]);el('heldBook',books[Math.min(s.bookStage-1,4)]);el('inventoryBook','Grimório '+s.rarity+' de '+(s.element||''));el('potionCount',s.potions+' unidades');el('fragmentCount',s.arcaneFragments+' unidades');el('battlePlayerHp',s.hp);el('manaText',s.mana+' / 50');el('monsterKills',s.kills||0);el('currentRegion',s.region||'Astéria');el('wolfQuestStatus',questText('wolf',3));el('herbQuestStatus',questText('herb',3));el('deliveryQuestStatus',s.quests.delivery.done?'Concluída':'Disponível');el('wolfQuestBtn',s.quests.wolf.done?'Concluída':s.quests.wolf.accepted?'Em andamento':'Aceitar');el('herbQuestBtn',s.quests.herb.done?'Concluída':s.quests.herb.accepted?'Em andamento':'Aceitar');let wb=document.getElementById('wolfQuestBtn'),hb=document.getElementById('herbQuestBtn');if(wb)wb.disabled=s.quests.wolf.done||s.quests.wolf.accepted;if(hb)hb.disabled=s.quests.herb.done||s.quests.herb.accepted;el('manaText',s.mana+' / 50');document.getElementById('manaBar').style.width=(s.mana/50*100)+'%';updateIdlePanel();renderLootInventory();renderEquipment();renderSkills();renderBattleSkills();}
+function gain(xp,gold){s.xp+=xp;s.gold+=gold;while(s.xp>=s.level*100){s.xp-=s.level*100;s.level++;s.hp=100;s.mana=50;s.skillPoints=(s.skillPoints||0)+1;alert('Parabéns! Você alcançou o nível '+s.level+' e recebeu 1 ponto de habilidade.')}save()}
 function questText(id,total){let q=s.quests[id];return q.done?'Concluída':q.accepted?'Progresso: '+q.progress+'/'+total+' · Em andamento':'Progresso: 0/'+total+' · Não aceita'}
 function acceptQuest(id){let q=s.quests[id];if(q.done||q.accepted)return;q.accepted=true;save();notify('Missão aceita! Seu progresso será atualizado durante a exploração.')}
 function doQuest(q){if(q==='delivery'){if(s.quests.delivery.done){notify('Essa missão já foi concluída.');return}s.quests.delivery.done=true;gain(25,20);notify('Entrega concluída! +25 XP e +20 Gold.');return}}
@@ -543,7 +603,7 @@ function showGrimoire(which){go('grimorios');let msgs={mine:'Você está visuali
 function buyPotion(){if(s.gold<100){notify('Gold insuficiente.');return}s.gold-=100;s.potions++;save();notify('Poção comprada e enviada ao inventário!')}
 function usePotion(){if(s.potions<=0){notify('Você não possui poções.');return}s.potions--;s.hp=Math.min(100,s.hp+30);save();notify('Poção utilizada: +30 HP.')}
 function resetBattle(){startEncounter(enemyData||monsters.wolf)}
-function battle(action){if(enemy<=0){notify('O inimigo já foi derrotado. Explore novamente para encontrar outro.');return}let msg='';if(action==='attack'){let dmg=8+Math.floor(getCombatStats().str/3);enemy=Math.max(0,enemy-dmg);msg='Você causou '+dmg+' de dano com um ataque normal.'}else if(action==='defend'){defending=true;msg='Você assumiu uma postura defensiva e reduzirá o próximo dano.'}else if(action==='spell'){if(s.mana<15){notify('Mana insuficiente.');return}if(spellCooldown>0){notify('Sua magia está em recarga.');return}s.mana-=15;let dmg=18+Math.floor(getCombatStats().magic/2);enemy=Math.max(0,enemy-dmg);spellCooldown=1;msg='Você lançou '+s.element+' Arcano e causou '+dmg+' de dano!'}else if(action==='item'){if(s.potions<1){notify('Você não possui poções.');return}s.potions--;s.hp=Math.min(100,s.hp+30);msg='Você usou uma poção e recuperou vida.'}
+function battle(action){if(enemy<=0){notify('O inimigo já foi derrotado. Explore novamente para encontrar outro.');return}let msg='';if(action.startsWith('skill:')){const id=action.slice(6),skill=currentSkills().find(x=>x.id===id);if(!skill||!s.skills[id]){notify('Habilidade não aprendida.');return}if(s.mana<skill.mana){notify('Mana insuficiente para esta habilidade.');return}s.mana-=skill.mana;const dmg=skill.power+Math.floor(getCombatStats().magic/2);enemy=Math.max(0,enemy-dmg);msg='Você usou '+skill.name+' e causou '+dmg+' de dano!'}else if(action==='attack'){let dmg=8+Math.floor(getCombatStats().str/3);enemy=Math.max(0,enemy-dmg);msg='Você causou '+dmg+' de dano com um ataque normal.'}else if(action==='defend'){defending=true;msg='Você assumiu uma postura defensiva e reduzirá o próximo dano.'}else if(action==='spell'){if(s.mana<15){notify('Mana insuficiente.');return}if(spellCooldown>0){notify('Sua magia está em recarga.');return}s.mana-=15;let dmg=18+Math.floor(getCombatStats().magic/2);enemy=Math.max(0,enemy-dmg);spellCooldown=1;msg='Você lançou '+s.element+' Arcano e causou '+dmg+' de dano!'}else if(action==='item'){if(s.potions<1){notify('Você não possui poções.');return}s.potions--;s.hp=Math.min(100,s.hp+30);msg='Você usou uma poção e recuperou vida.'}
 document.getElementById('enemyHp').textContent=enemy;if(enemy<=0){msg+=' '+enemyData.name+' derrotado! +'+enemyData.xp+' XP e +'+enemyData.gold+' Gold.';s.kills=(s.kills||0)+1;const dropRegion=Object.keys(regionNames).find(key=>regionNames[key]===enemyData.region)||'outskirts';const battleDrop=rollRegionDrop(dropRegion);if(battleDrop){addInventoryItem(battleDrop.id,1);msg+=' Drop: '+battleDrop.name+'!';}if(enemyData.id==='wolf'&&s.quests.wolf.accepted&&!s.quests.wolf.done){s.quests.wolf.progress++;if(s.quests.wolf.progress>=3){s.quests.wolf.done=true;msg+=' Missão Ameaça na Floresta concluída! +60 XP e +40 Gold.';gain(60,40)}}gain(enemyData.xp,enemyData.gold)}else{let dmg=Math.max(2,enemyData.attack-Math.floor(getCombatStats().def/4));if(defending)dmg=Math.ceil(dmg/2);s.hp=Math.max(0,s.hp-dmg);defending=false;if(spellCooldown>0)spellCooldown--;msg+=' '+enemyData.name+' contra-atacou e causou '+dmg+' de dano.';if(s.hp<=0){msg+=' Você foi derrotado e recuperou-se na cidade.';s.hp=60;go('cidade')}}document.getElementById('battleLog').textContent=msg;save()}
 function sendChat(e){e.preventDefault();let i=document.getElementById('chatInput'),v=i.value.trim();if(!v)return;let line=document.createElement('div');line.className='chatline';let b=document.createElement('b');b.textContent=s.name+': ';line.append(b,document.createTextNode(v));document.getElementById('chatlog').append(line);i.value='';document.getElementById('chatlog').scrollTop=9999}
 if(!s.created){document.getElementById('createModal').classList.add('show')}else{document.getElementById('createModal').classList.remove('show')}
