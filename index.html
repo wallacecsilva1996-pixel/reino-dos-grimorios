@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101522">
-<title>Reino dos Grimórios — Protótipo 0.6.2 com Skills</title>
+<title>Reino dos Grimórios — Protótipo 0.7.0 Árvore de Magias</title>
 <style>
 :root{--bg:#0b101a;--panel:#151d2b;--panel2:#1c2738;--line:#34445d;--gold:#e8c66f;--gold2:#a9843d;--text:#f3f0e7;--muted:#aab6c8;--green:#6bd6a1;--red:#f07d7d;--blue:#78b9f5}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#29354b 0,#0b101a 48%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -24,12 +24,13 @@ main{min-width:0}.page{display:none}.page.active{display:block}.pagehead{padding
 .quest{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .monster-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.monster-card{background:#182333;border:1px solid #35445b;border-radius:12px;padding:11px;min-width:0}.monster-card .monster-icon{font-size:30px}.monster-card h4{margin:4px 0;font-size:13px}.rarity-comum{color:#c7d1df}.rarity-incomum{color:#6bd6a1}.rarity-raro{color:#78b9f5}.rarity-épico{color:#d5a0ff}.rarity-lendário{color:#ffb84d}.loot-row{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;margin:6px 0;background:#182333;border:1px solid #35445b;border-radius:9px}.loot-row small{color:var(--muted)}@media(max-width:680px){.monster-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}.quest+.quest{margin-top:10px}.quest p{margin:3px 0;color:var(--muted);font-size:12px}
 .badge{font-size:10px;border:1px solid #6b5835;color:var(--gold);padding:3px 7px;border-radius:99px;white-space:nowrap}
-.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.skill-card{background:#182333;border:1px solid #35445b;border-radius:12px;padding:12px;min-width:0}.skill-card h3{margin:0 0 5px;font-size:14px}.skill-card .skill-meta{font-size:11px;color:var(--muted);margin:5px 0 9px}.skill-card.learned{border-color:#6b8e70}.skill-card.locked{opacity:.72}.skill-card p{font-size:12px;color:var(--muted);min-height:34px;margin:5px 0}.skill-points{display:inline-block;background:#3b3020;border:1px solid #8a6b37;color:var(--gold);padding:5px 9px;border-radius:99px;font-size:12px}.battle-skills{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.battle-skills button{font-size:12px}.chatlog{height:230px;overflow:auto;background:#0e1622;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:12px}.chatline{margin:5px 0}.chatline b{color:var(--gold)}.chatform{display:flex;gap:6px;margin-top:8px}.chatform input{flex:1;min-width:0;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px;padding:9px}
+.skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.skill-card{background:#182333;border:1px solid #35445b;border-radius:12px;padding:12px;min-width:0}.skill-card h3{margin:0 0 5px;font-size:14px}.skill-card .skill-meta{font-size:11px;color:var(--muted);margin:5px 0 9px}.skill-card.learned{border-color:#6b8e70}.skill-card.locked{opacity:.72}.skill-card p{font-size:12px;color:var(--muted);min-height:34px;margin:5px 0}.skill-points{display:inline-block;background:#3b3020;border:1px solid #8a6b37;color:var(--gold);padding:5px 9px;border-radius:99px;font-size:12px}
+.branch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.branch-card{background:#182333;border:1px solid #465873;border-radius:13px;padding:13px;min-width:0}.branch-card h3{font-size:14px;margin:5px 0}.branch-card p{font-size:12px;color:var(--muted);min-height:48px}.branch-card.selected{border-color:#d5ad5d;box-shadow:0 0 0 1px #d5ad5d55}.spell-tree{display:grid;grid-template-columns:1fr;gap:10px;margin-top:14px;max-width:720px}.spell-node{position:relative;background:#182333;border:1px solid #40516b;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center}.spell-node:not(:last-child):after{content:"";position:absolute;left:32px;top:100%;height:11px;border-left:2px solid #687b98}.spell-node.learned{border-color:#6bd6a1;background:#1b302d}.spell-node.locked{opacity:.72}.spell-orb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#2a3850;border:1px solid #7486a3;font-size:19px}.spell-node h3{font-size:13px;margin:0 0 3px}.spell-node p{font-size:11px;color:var(--muted);margin:0}.spell-node .spell-cost{font-size:11px;color:var(--gold);margin-top:5px}.tree-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.branch-lock{font-size:11px;color:#e6c879;background:#302a1d;border:1px solid #766039;border-radius:8px;padding:7px 9px}@media(max-width:800px){.branch-grid{grid-template-columns:1fr}.spell-node{grid-template-columns:38px minmax(0,1fr)}.spell-node>button{grid-column:2}}.battle-skills{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.battle-skills button{font-size:12px}.chatlog{height:230px;overflow:auto;background:#0e1622;border:1px solid var(--line);padding:10px;border-radius:10px;font-size:12px}.chatline{margin:5px 0}.chatline b{color:var(--gold)}.chatform{display:flex;gap:6px;margin-top:8px}.chatform input{flex:1;min-width:0;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px;padding:9px}
 .right{padding:14px;height:max-content;position:sticky;top:82px}.right h3{margin:2px 0 12px}.right .card{padding:11px;margin-bottom:10px}
 .modalback{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:16px}.modalback.show{display:flex}.modal{max-width:520px;width:100%;background:#182333;border:1px solid var(--gold2);border-radius:16px;padding:20px}.modal h2{margin-top:0}.choice{display:flex;gap:8px}.choice button{flex:1}
 footer{text-align:center;color:#75849b;font-size:11px;padding:20px}
 @media(max-width:1000px){.app{grid-template-columns:180px minmax(0,1fr)}.right{display:none}}
-@media(max-width:680px){.skill-grid{grid-template-columns:1fr}.battle-skills button{flex:1 1 100%}header{padding:10px 12px;align-items:flex-start;flex-direction:column}.app{display:block;padding:9px}.sidebar{position:static;margin-bottom:10px;display:flex;overflow:auto;gap:4px;padding:7px}.navtitle{display:none}.nav{white-space:nowrap;width:auto;margin:0;padding:8px 10px}.nav span{width:auto;margin-right:4px}.panel{margin-bottom:10px}.content{padding:12px}.pagehead{padding:14px}.hero{grid-template-columns:1fr}.avatarbox{min-height:245px}.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.pagehead h1{font-size:19px}}
+@media(max-width:680px){.skill-grid{grid-template-columns:1fr}.branch-grid{grid-template-columns:1fr}.battle-skills button{flex:1 1 100%}header{padding:10px 12px;align-items:flex-start;flex-direction:column}.app{display:block;padding:9px}.sidebar{position:static;margin-bottom:10px;display:flex;overflow:auto;gap:4px;padding:7px}.navtitle{display:none}.nav{white-space:nowrap;width:auto;margin:0;padding:8px 10px}.nav span{width:auto;margin-right:4px}.panel{margin-bottom:10px}.content{padding:12px}.pagehead{padding:14px}.hero{grid-template-columns:1fr}.avatarbox{min-height:245px}.grid3{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.pagehead h1{font-size:19px}}
 body.auth-locked header,
 body.auth-locked aside,
 body.auth-locked main,
@@ -156,7 +157,7 @@ window.supabaseClient = window.supabase.createClient(
       <div class="card" style="margin-top:12px"><h3>📍 Locais de Astéria</h3><div class="grid2"><button onclick="notify('Você visitou a Praça Central de Astéria.')">🏛️ Praça Central</button><button onclick="go('missoes')">📜 Quadro de Missões</button><button onclick="go('treino')">⚔️ Campo de Treino</button><button onclick="go('loja')">🛍️ Mercado Arcano</button></div></div>
      </div>
     </div>
-    <div class="notice">Seu primeiro grimório é sempre <b>Comum</b>. O elemento é sorteado na criação e o grimório poderá evoluir conforme sua jornada — sem perder o elemento original.</div>
+    <div class="notice">Seu primeiro grimório é sempre <b>Incomum</b>. O elemento é sorteado na criação e o grimório poderá evoluir conforme sua jornada — sem perder o elemento original.</div>
    </div>
   </section>
   <section class="page" id="explorar">
@@ -266,16 +267,17 @@ window.supabaseClient = window.supabase.createClient(
    </div>
   </section>
   <section class="page" id="habilidades">
-   <div class="pagehead"><div><h1>Árvore de Habilidades</h1><p>Desperte técnicas exclusivas do elemento do seu grimório.</p></div><span class="badge">MAGIA ELEMENTAL</span></div>
+   <div class="pagehead"><div><h1>Árvore de Magias</h1><p>Escolha um único caminho mágico e desenvolva suas cinco magias.</p></div><span class="badge">GRIMÓRIO INCOMUM</span></div>
    <div class="content">
     <div class="card">
      <div class="statline"><span>Elemento do grimório</span><b id="skillElement">Aguardando despertar</b></div>
      <div class="statline"><span>Nível do personagem</span><b id="skillLevel">1</b></div>
-     <div class="statline"><span>Pontos disponíveis</span><b class="skill-points" id="skillPoints">1 ponto</b></div>
-     <p class="small muted">Você começa com 1 ponto de habilidade. Cada novo nível concede mais 1 ponto. Escolha com cuidado: cada habilidade aprendida é permanente neste protótipo.</p>
+     <div class="statline"><span>Pontos de habilidade</span><b class="skill-points" id="skillPoints">1 ponto</b></div>
+     <div class="statline"><span>Gold disponível</span><b class="gold" id="skillGold">250</b></div>
+     <p class="small muted">Cada elemento possui 3 ramificações com 5 magias. A escolha é permanente, exceto se você usar o futuro item raro de troca. Cada magia exige nível, pontos, missão e Gold.</p>
     </div>
-    <div id="skillTree" class="skill-grid"></div>
-    <div class="notice">As habilidades aprendidas aparecem também no Campo de Batalha. Cada técnica consome mana e causa dano baseado no seu poder mágico.</div>
+    <div id="skillTree"></div>
+    <div class="notice">As magias aprendidas aparecem no Campo de Batalha. No combate manual você escolhe quando usá-las; futuramente a caçada automática poderá usar uma configuração própria.</div>
    </div>
   </section>
   <section class="page" id="inventario">
@@ -324,73 +326,83 @@ window.supabaseClient = window.supabase.createClient(
     <button onclick="registerAccount()">Criar conta</button>
   </div>
 </div>
-<div class="modalback" id="createModal"><div class="modal"><h2>✨ Crie seu Cavaleiro Mágico</h2><p class="muted">Escolha sua aparência. Seu elemento e grimório comum serão sorteados.</p><label>Nome do personagem</label><input id="nameInput" maxlength="18" placeholder="Digite seu nome" style="width:100%;margin:7px 0 14px;padding:10px;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px"><label>Personagem</label><div class="choice" style="margin:8px 0 16px"><button id="femaleBtn" class="primary" onclick="chooseGender('female')">🧙‍♀️ Feminino</button><button id="maleBtn" onclick="chooseGender('male')">🧙‍♂️ Masculino</button></div><button class="primary" style="width:100%" onclick="createCharacter()">Despertar meu grimório</button></div></div>
+<div class="modalback" id="createModal"><div class="modal"><h2>✨ Crie seu Cavaleiro Mágico</h2><p class="muted">Escolha sua aparência. Seu elemento será sorteado e você receberá um Grimório Incomum.</p><label>Nome do personagem</label><input id="nameInput" maxlength="18" placeholder="Digite seu nome" style="width:100%;margin:7px 0 14px;padding:10px;background:#0e1622;color:white;border:1px solid var(--line);border-radius:9px"><label>Personagem</label><div class="choice" style="margin:8px 0 16px"><button id="femaleBtn" class="primary" onclick="chooseGender('female')">🧙‍♀️ Feminino</button><button id="maleBtn" onclick="chooseGender('male')">🧙‍♂️ Masculino</button></div><button class="primary" style="width:100%" onclick="createCharacter()">Despertar meu grimório</button></div></div>
 <script>
-const defaults={created:false,name:'Aventureira',gender:'female',element:'',rarity:'Comum',bookStage:1,gold:250,energy:80,level:1,xp:0,hp:100,mana:50,str:10,def:10,magic:10,agi:10,potions:2,quests:{wolf:{accepted:false,progress:0,done:false},herb:{accepted:false,progress:0,done:false},delivery:{done:false}},kills:0,herbs:0,region:'Astéria',idleHunt:null,arcaneFragments:0,items:{},equipped:{},skillPoints:1,skills:{},deathCooldownUntil:0,honor:0,pvpWins:0,pvpLosses:0,pvpStreak:0}
+const defaults={created:false,name:'Aventureira',gender:'female',element:'',rarity:'Incomum',bookStage:1,gold:250,energy:80,level:1,xp:0,hp:100,mana:50,str:10,def:10,magic:10,agi:10,potions:2,quests:{wolf:{accepted:false,progress:0,done:false},herb:{accepted:false,progress:0,done:false},delivery:{done:false}},kills:0,herbs:0,region:'Astéria',idleHunt:null,arcaneFragments:0,items:{},equipped:{},skillPoints:1,skills:{},skillBranch:null,deathCooldownUntil:0,honor:0,pvpWins:0,pvpLosses:0,pvpStreak:0}
 let s={...defaults,...JSON.parse(localStorage.getItem('reinoSave')||'{}')};
-s.quests={...defaults.quests,...(s.quests||{})};s.kills=s.kills||0;s.herbs=s.herbs||0;s.arcaneFragments=s.arcaneFragments||0;s.idleHunt=s.idleHunt||null;s.idleReport=s.idleReport||'';s.idlePending=s.idlePending||null;s.items=s.items||{};s.equipped=s.equipped||{};s.skills=s.skills||{};s.skillPoints=Number.isFinite(s.skillPoints)?s.skillPoints:1;s.deathCooldownUntil=Number(s.deathCooldownUntil)||0;s.honor=Number(s.honor)||0;s.pvpWins=Number(s.pvpWins)||0;s.pvpLosses=Number(s.pvpLosses)||0;s.pvpStreak=Number(s.pvpStreak)||0;
+s.quests={...defaults.quests,...(s.quests||{})};s.kills=s.kills||0;s.herbs=s.herbs||0;s.arcaneFragments=s.arcaneFragments||0;s.idleHunt=s.idleHunt||null;s.idleReport=s.idleReport||'';s.idlePending=s.idlePending||null;s.items=s.items||{};s.equipped=s.equipped||{};s.skills=s.skills||{};s.skillPoints=Number.isFinite(s.skillPoints)?s.skillPoints:1;s.skillBranch=s.skillBranch||null;s.deathCooldownUntil=Number(s.deathCooldownUntil)||0;s.honor=Number(s.honor)||0;s.pvpWins=Number(s.pvpWins)||0;s.pvpLosses=Number(s.pvpLosses)||0;s.pvpStreak=Number(s.pvpStreak)||0;
 let enemy=80,enemyMax=80,enemyData={id:'wolf',name:'Lobo Arcano',icon:'🐺',hp:80,attack:10,xp:30,gold:20},defending=false,spellCooldown=0,genderChoice='female';
 const elements=['Fogo','Água','Vento','Terra','Raio','Luz','Trevas','Gelo'];
 const books=['📕','📗','📘','📙','📔'];
-const skillTrees={
+const branchCatalog={
  'Fogo':[
-  {id:'fire_spark',name:'Faísca Flamejante',icon:'🔥',level:1,mana:8,power:18,desc:'Uma rajada rápida de fogo.'},
-  {id:'fire_burst',name:'Explosão Ígnea',icon:'💥',level:10,mana:16,power:34,desc:'Uma explosão de chamas concentradas.'},
-  {id:'fire_dragon',name:'Dragão de Chamas',icon:'🐉',level:25,mana:25,power:58,desc:'Invoca a força de um dragão flamejante.'}
+  {id:'destruicao',name:'Chamas Destruidoras',icon:'🔥',desc:'Concentre o fogo em ataques de alto impacto.',spells:['Faísca Destruidora','Rajada Incandescente','Explosão Devastadora','Coluna de Fogo','Cataclismo Flamejante']},
+  {id:'explosao',name:'Explosão Ígnea',icon:'💥',desc:'Expanda as chamas em ondas e explosões.',spells:['Estalo Ígneo','Orbe Explosivo','Detonação Ardente','Chuva de Brasas','Supernova de Fogo']},
+  {id:'eternas',name:'Chamas Eternas',icon:'♨️',desc:'Domine chamas persistentes e energia contínua.',spells:['Brasa Viva','Manto de Chamas','Círculo Ardente','Fênix Flamejante','Sol Eterno']}
  ],
  'Água':[
-  {id:'water_drop',name:'Lança d’Água',icon:'💧',level:1,mana:8,power:18,desc:'Dispara um jato de água pressurizada.'},
-  {id:'water_wave',name:'Onda Arcana',icon:'🌊',level:10,mana:16,power:34,desc:'Uma onda mágica atinge o adversário.'},
-  {id:'water_torrent',name:'Torrente Abissal',icon:'🔱',level:25,mana:25,power:58,desc:'Libera uma torrente de energia aquática.'}
+  {id:'mare',name:'Maré Profunda',icon:'🌊',desc:'Ataques de água concentrados e ondas poderosas.',spells:['Gota Arcana','Lança da Maré','Onda Crescente','Tsunami Místico','Dilúvio Abissal']},
+  {id:'correntes',name:'Correntes Místicas',icon:'💧',desc:'Controle o fluxo de água para prender e atingir alvos.',spells:['Fio Líquido','Corrente Aquática','Prisão das Águas','Vórtice Azul','Domínio Oceânico']},
+  {id:'nevoa',name:'Névoa Arcana',icon:'🌫️',desc:'Use névoa, pressão e proteção aquática.',spells:['Véu de Névoa','Orvalho Mágico','Manto Líquido','Névoa Restauradora','Santuário das Marés']}
  ],
  'Vento':[
-  {id:'wind_blade',name:'Lâmina de Vento',icon:'🌬️',level:1,mana:8,power:18,desc:'Uma lâmina de ar corta o inimigo.'},
-  {id:'wind_cyclone',name:'Ciclone',icon:'🌀',level:10,mana:16,power:34,desc:'Um redemoinho de vento atinge o alvo.'},
-  {id:'wind_storm',name:'Tempestade Celeste',icon:'🌪️',level:25,mana:25,power:58,desc:'Uma tempestade de energia envolve o inimigo.'}
+  {id:'laminas',name:'Lâminas Celestes',icon:'🌬️',desc:'Cortes rápidos e precisos feitos de vento.',spells:['Corte de Brisa','Lâmina Cortante','Duplo Vendaval','Mil Cortes','Fenda Celeste']},
+  {id:'mobilidade',name:'Passos do Vendaval',icon:'💨',desc:'Domine velocidade, deslocamento e esquiva.',spells:['Passo Leve','Impulso de Ar','Salto do Vento','Dança do Vendaval','Movimento Absoluto']},
+  {id:'tempestade',name:'Tempestade',icon:'🌪️',desc:'Crie redemoinhos e tempestades de grande alcance.',spells:['Redemoinho','Ciclone Arcano','Turbilhão','Tempestade Celeste','Fúria dos Céus']}
  ],
  'Terra':[
-  {id:'earth_stone',name:'Pedra Arcana',icon:'🪨',level:1,mana:8,power:18,desc:'Arremessa uma pedra envolvida em magia.'},
-  {id:'earth_spike',name:'Espinhos da Terra',icon:'⛰️',level:10,mana:16,power:34,desc:'Espinhos mágicos emergem sob o alvo.'},
-  {id:'earthquake',name:'Ruptura Sísmica',icon:'🌋',level:25,mana:25,power:58,desc:'Uma poderosa onda sísmica atinge o inimigo.'}
+  {id:'rocha',name:'Punho Rochoso',icon:'🪨',desc:'Ataques pesados com rocha e minerais.',spells:['Pedra Arcana','Punho de Rocha','Martelo Sísmico','Colosso de Pedra','Impacto Continental']},
+  {id:'fortaleza',name:'Fortaleza Viva',icon:'🛡️',desc:'Reforce sua defesa com barreiras de terra.',spells:['Pele de Pedra','Muralha Baixa','Armadura Mineral','Bastião Terrestre','Fortaleza Ancestral']},
+  {id:'abalo',name:'Abalo Sísmico',icon:'⛰️',desc:'Controle tremores e rupturas do solo.',spells:['Tremor','Fissura Terrestre','Espinhos do Solo','Ruptura Sísmica','Terremoto Arcano']}
  ],
  'Raio':[
-  {id:'lightning_bolt',name:'Centelha Elétrica',icon:'⚡',level:1,mana:8,power:18,desc:'Um raio veloz atinge o adversário.'},
-  {id:'lightning_chain',name:'Corrente Elétrica',icon:'🔗',level:10,mana:16,power:34,desc:'Uma descarga intensa percorre o alvo.'},
-  {id:'thunderfall',name:'Queda do Trovão',icon:'🌩️',level:25,mana:25,power:58,desc:'Um trovão arcano concentra grande poder.'}
+  {id:'lanca',name:'Lança Elétrica',icon:'⚡',desc:'Concentre eletricidade em golpes perfurantes.',spells:['Centelha','Lança Voltaica','Raio Perfurante','Julgamento Elétrico','Lança do Trovão']},
+  {id:'velocidade',name:'Velocidade Relâmpago',icon:'💫',desc:'Acelere seus movimentos e ataques.',spells:['Reflexo Elétrico','Passo Relâmpago','Investida Veloz','Dança dos Raios','Velocidade Absoluta']},
+  {id:'trovao',name:'Trovão Celestial',icon:'🌩️',desc:'Invoca descargas e trovões de grande potência.',spells:['Estalo do Trovão','Descarga Arcana','Corrente Elétrica','Tempestade de Raios','Cólera Celestial']}
  ],
  'Luz':[
-  {id:'light_ray',name:'Raio Sagrado',icon:'✨',level:1,mana:8,power:18,desc:'Um feixe de luz atinge o inimigo.'},
-  {id:'light_lance',name:'Lança Radiante',icon:'🌟',level:10,mana:16,power:34,desc:'Uma lança luminosa perfura a defesa.'},
-  {id:'solar_burst',name:'Explosão Solar',icon:'☀️',level:25,mana:25,power:58,desc:'Uma descarga de energia solar.'}
+  {id:'sagrada',name:'Luz Sagrada',icon:'✨',desc:'Canalize energia luminosa para atingir inimigos.',spells:['Faísca Sagrada','Raio Radiante','Lança de Luz','Explosão Solar','Julgamento Celestial']},
+  {id:'egide',name:'Égide Radiante',icon:'🌟',desc:'Crie proteções e barreiras de energia luminosa.',spells:['Brilho Protetor','Escudo Radiante','Cúpula de Luz','Égide Solar','Muralha Celestial']},
+  {id:'julgamento',name:'Julgamento Solar',icon:'☀️',desc:'Concentre luz em técnicas de poder crescente.',spells:['Raio Solar','Selo Luminoso','Chama Purificadora','Luz Condenadora','Aurora Suprema']}
  ],
  'Trevas':[
-  {id:'dark_orb',name:'Orbe Sombrio',icon:'🌑',level:1,mana:8,power:18,desc:'Uma esfera de energia sombria.'},
-  {id:'dark_claw',name:'Garras das Trevas',icon:'🖤',level:10,mana:16,power:34,desc:'Garras mágicas rasgam a energia do alvo.'},
-  {id:'void_burst',name:'Ruptura do Vazio',icon:'🌌',level:25,mana:25,power:58,desc:'Uma ruptura de energia das trevas.'}
+  {id:'sombrio',name:'Orbe Sombrio',icon:'🌑',desc:'Projete esferas e rajadas de energia sombria.',spells:['Orbe Menor','Orbe Voraz','Esfera Abissal','Eclipse Sombrio','Núcleo do Vazio']},
+  {id:'drenagem',name:'Drenagem Umbral',icon:'🖤',desc:'Envolva o alvo com energia das sombras.',spells:['Toque Umbral','Sombra Vinculante','Dreno Sombrio','Manto Devorador','Colheita das Almas']},
+  {id:'abismo',name:'Abismo',icon:'🌌',desc:'Abra fendas e manipule o poder do vazio.',spells:['Fenda Escura','Portal Umbral','Ruptura do Vazio','Poço Abissal','Abismo Eterno']}
  ],
  'Gelo':[
-  {id:'ice_shard',name:'Estilhaço de Gelo',icon:'❄️',level:1,mana:8,power:18,desc:'Um fragmento congelante atinge o alvo.'},
-  {id:'ice_lance',name:'Lança Glacial',icon:'🧊',level:10,mana:16,power:34,desc:'Uma lança de gelo concentrado.'},
-  {id:'blizzard',name:'Nevasca Arcana',icon:'🌨️',level:25,mana:25,power:58,desc:'Uma nevasca mágica envolve o adversário.'}
+  {id:'estilhaco',name:'Estilhaço Glacial',icon:'❄️',desc:'Ataques precisos com fragmentos de gelo.',spells:['Estilhaço','Lança Glacial','Chuva de Cristais','Tempestade de Lâminas','Prisma Congelante']},
+  {id:'prisao',name:'Prisão Congelante',icon:'🧊',desc:'Use gelo para conter e controlar o campo.',spells:['Toque Frio','Grilhões de Gelo','Prisão Glacial','Cárcere Cristalino','Domínio do Inverno']},
+  {id:'nevasca',name:'Nevasca',icon:'🌨️',desc:'Liberte nevascas e ondas de frio arcano.',spells:['Brisa Gélida','Rajada Congelante','Neve Cortante','Nevasca Arcana','Era Glacial']}
  ]
 };
-function currentSkills(){return skillTrees[s.element]||[]}
-function learnSkill(id){const skill=currentSkills().find(x=>x.id===id);if(!skill)return;if(s.skills[id]){notify('Você já aprendeu esta habilidade.');return}if(s.level<skill.level){notify('Você precisa alcançar o nível '+skill.level+' para aprender esta habilidade.');return}if(s.skillPoints<1){notify('Você não possui pontos de habilidade.');return}s.skillPoints--;s.skills[id]=true;save();notify(skill.name+' aprendida! Ela já está disponível no Campo de Batalha.')}
+const spellLevels=[1,10,20,35,50],spellPointCosts=[1,2,3,4,5],spellGoldCosts=[100,500,1500,3000,6000],spellManaCosts=[8,12,16,22,30],spellPowers=[18,28,42,62,90];
+const missionRequirements=[null,'wolf','herb','delivery','all'];
+function currentBranch(){return (branchCatalog[s.element]||[]).find(b=>b.id===s.skillBranch)||null}
+function currentSkills(){const branch=currentBranch();if(!branch)return[];return branch.spells.map((name,i)=>({id:s.element+'_'+branch.id+'_'+(i+1),name,icon:branch.icon,level:spellLevels[i],points:spellPointCosts[i],gold:spellGoldCosts[i],mana:spellManaCosts[i],power:spellPowers[i],index:i,mission:missionRequirements[i],rarity:i===0?'Incomum':'Comum',desc:branch.desc}))}
+function missionRequirementText(req){if(!req)return 'Nenhuma missão adicional';if(req==='all')return 'Concluir as 3 missões básicas';const labels={wolf:'Missão Ameaça na Floresta',herb:'Missão Coleta de Ervas',delivery:'Missão Entrega'};return 'Concluir: '+(labels[req]||req)}
+function hasSkillMission(req){if(!req)return true;if(req==='all')return !!(s.quests.wolf.done&&s.quests.herb.done&&s.quests.delivery.done);return !!(s.quests[req]&&s.quests[req].done)}
+function selectSkillBranch(id){if(!s.element){notify('Crie seu personagem antes de escolher uma ramificação.');return}if(s.skillBranch){notify('Você já escolheu uma ramificação. A troca exigirá o item raro especial.');return}const branch=(branchCatalog[s.element]||[]).find(b=>b.id===id);if(!branch)return;if(!confirm('Escolher '+branch.name+'? As outras duas ramificações ficarão bloqueadas.'))return;s.skillBranch=id;save();notify('Ramificação '+branch.name+' escolhida!')}
+function learnSkill(id){const skill=currentSkills().find(x=>x.id===id);if(!skill)return;if(s.skills[id]){notify('Você já aprendeu esta magia.');return}if(skill.index>0){const previous=currentSkills()[skill.index-1];if(!s.skills[previous.id]){notify('Aprenda primeiro a magia anterior desta ramificação.');return}}if(s.level<skill.level){notify('Você precisa alcançar o nível '+skill.level+' para aprender esta magia.');return}if(s.skillPoints<skill.points){notify('Pontos de habilidade insuficientes.');return}if(s.gold<skill.gold){notify('Gold insuficiente.');return}if(!hasSkillMission(skill.mission)){notify('Requisito de missão: '+missionRequirementText(skill.mission)+'.');return}s.skillPoints-=skill.points;s.gold-=skill.gold;s.skills[id]=true;save();notify(skill.name+' aprendida!')}
 function renderSkills(){
  const tree=document.getElementById('skillTree');if(!tree)return;
- const el=document.getElementById('skillElement');if(el)el.textContent=s.element||'Prévia de todos os elementos';
+ const el=document.getElementById('skillElement');if(el)el.textContent=s.element||'Aguardando despertar';
  const lvl=document.getElementById('skillLevel');if(lvl)lvl.textContent=s.level||1;
  const pts=document.getElementById('skillPoints');if(pts)pts.textContent=(s.skillPoints??1)+' '+((s.skillPoints??1)===1?'ponto':'pontos');
- const preview=!s.element;
- const entries=preview?Object.entries(skillTrees).flatMap(([element,skills])=>skills.map(skill=>({...skill,treeElement:element}))):currentSkills().map(skill=>({...skill,treeElement:s.element}));
- tree.innerHTML=entries.map(skill=>{
-  const learned=!preview&&!!s.skills[skill.id],locked=preview||s.level<skill.level;
-  const status=preview?'Prévia · '+skill.treeElement:learned?'Aprendida':locked?'Requer nível '+skill.level:s.skillPoints>0?'Disponível':'Sem pontos';
-  const button=preview?'<button disabled>Crie seu personagem</button>':learned?'<button disabled>Aprendida</button>':locked?'<button disabled>Bloqueada</button>':'<button class="primary" onclick="learnSkill(&quot;'+skill.id+'&quot;)" '+(s.skillPoints<1?'disabled':'')+'>Aprender · 1 ponto</button>';
-  return '<div class="skill-card '+(learned?'learned':locked?'locked':'')+'"><div class="small gold">'+skill.icon+' '+skill.treeElement.toUpperCase()+'</div><h3>'+skill.name+'</h3><p>'+skill.desc+'</p><div class="skill-meta">Nível '+skill.level+' · '+skill.mana+' Mana · Poder '+skill.power+'</div><div class="statline"><span>'+status+'</span><b>'+(learned?'✓':'')+'</b></div>'+button+'</div>';
- }).join('');
+ const gold=document.getElementById('skillGold');if(gold)gold.textContent=(s.gold||0).toLocaleString('pt-BR')+' Gold';
+ if(!s.element){tree.innerHTML='<div class="notice">Crie seu personagem para revelar as três ramificações do elemento sorteado.</div>';return}
+ const branches=branchCatalog[s.element]||[];
+ if(!s.skillBranch){tree.innerHTML='<h3 style="margin:16px 0 5px">Escolha seu caminho mágico</h3><p class="small muted">Você só poderá escolher uma ramificação. As outras ficarão bloqueadas até usar o item raro de troca.</p><div class="branch-grid">'+branches.map(b=>'<div class="branch-card"><div style="font-size:28px">'+b.icon+'</div><h3>'+b.name+'</h3><p>'+b.desc+'</p><div class="small gold">5 magias · Caminho exclusivo</div><button class="primary" style="width:100%;margin-top:10px" onclick="selectSkillBranch(&quot;'+b.id+'&quot;)">Escolher ramificação</button></div>').join('')+'</div>';return}
+ const branch=currentBranch();if(!branch){tree.innerHTML='<div class="notice">Ramificação não encontrada. Verifique seu salvamento.</div>';return}
+ const skills=currentSkills();
+ tree.innerHTML='<div class="tree-toolbar"><div class="branch-lock">🔒 Ramificação escolhida: '+branch.name+'</div><span class="small muted">As outras duas estão bloqueadas.</span></div><div class="spell-tree">'+skills.map(skill=>{
+  const learned=!!s.skills[skill.id],previous=skill.index===0||!!s.skills[skills[skill.index-1].id],levelOk=s.level>=skill.level,pointsOk=s.skillPoints>=skill.points,goldOk=s.gold>=skill.gold,missionOk=hasSkillMission(skill.mission),available=previous&&levelOk&&pointsOk&&goldOk&&missionOk;
+  const status=learned?'Aprendida':!previous?'Aprenda a magia anterior':!levelOk?'Requer nível '+skill.level:!missionOk?'Missão pendente':!pointsOk?'Pontos insuficientes':!goldOk?'Gold insuficiente':'Disponível';
+  const action=learned?'<button disabled>Aprendida ✓</button>':'<button class="primary" '+(!available?'disabled':'')+' onclick="learnSkill(''+skill.id+'')">Aprender magia</button>';
+  return '<div class="spell-node '+(learned?'learned':!available?'locked':'')+'"><div class="spell-orb">'+skill.icon+'</div><div><h3>'+skill.name+'</h3><p>'+status+' · Nível '+skill.level+' · '+skill.mana+' Mana</p><div class="spell-cost">'+skill.points+' pontos · '+skill.gold.toLocaleString('pt-BR')+' Gold · '+missionRequirementText(skill.mission)+'</div></div>'+action+'</div>';
+ }).join('')+'</div>';
 }
-function renderBattleSkills(){const box=document.getElementById('battleSkills');if(!box)return;const learned=currentSkills().filter(skill=>s.skills[skill.id]);box.innerHTML=learned.length?learned.map(skill=>'<button onclick="battle(&quot;skill:'+skill.id+'&quot;)" '+(s.mana<skill.mana||enemy<=0?'disabled':'')+'>'+skill.icon+' '+skill.name+' · '+skill.mana+' Mana</button>').join(''):'<span class="small muted">Aprenda habilidades na aba Habilidades.</span>'}
+function renderBattleSkills(){const box=document.getElementById('battleSkills');if(!box)return;const learned=currentSkills().filter(skill=>s.skills[skill.id]);box.innerHTML=learned.length?learned.map(skill=>'<button onclick="battle(&quot;skill:'+skill.id+'&quot;)" '+(s.mana<skill.mana||enemy<=0?'disabled':'')+'>'+skill.icon+' '+skill.name+' · '+skill.mana+' Mana</button>').join(''):'<span class="small muted">Escolha uma ramificação e aprenda magias para usá-las aqui.</span>'}
 function cooldownRemaining(){return Math.max(0,Math.ceil((s.deathCooldownUntil-Date.now())/1000))}
 function isDeathCooldown(){return cooldownRemaining()>0}
 function formatCooldown(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
@@ -416,7 +428,7 @@ function notify(msg){document.getElementById('battleLog').textContent=msg;alert(
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
 function chooseGender(g){genderChoice=g;document.getElementById('femaleBtn').classList.toggle('primary',g==='female');document.getElementById('maleBtn').classList.toggle('primary',g==='male')}
-function createCharacter(){let n=document.getElementById('nameInput').value.trim();if(!n){alert('Digite o nome do personagem.');return}s.created=true;s.name=n;s.gender=genderChoice;s.element=elements[Math.floor(Math.random()*elements.length)];document.getElementById('createModal').classList.remove('show');save();notify('Seu grimório comum de '+s.element+' despertou!');maybeShowIdleRewards()}
+function createCharacter(){let n=document.getElementById('nameInput').value.trim();if(!n){alert('Digite o nome do personagem.');return}s.created=true;s.name=n;s.gender=genderChoice;s.element=elements[Math.floor(Math.random()*elements.length)];s.rarity='Incomum';s.bookStage=1;s.skillBranch=null;s.skills={};document.getElementById('createModal').classList.remove('show');save();notify('Seu Grimório Incomum de '+s.element+' despertou!');maybeShowIdleRewards()}
 const equipmentSlots={Arma:{key:'weapon',label:'Arma',icon:'⚔️'},Armadura:{key:'armor',label:'Armadura',icon:'🛡️'},Acessório:{key:'accessory',label:'Acessório',icon:'💍'}};
 function getEquipmentBonus(){
   const bonus={str:0,def:0,magic:0,agi:0};
@@ -440,7 +452,7 @@ function equipItem(id){
   if(!item||!item.stats||!equipmentSlots[item.type]){notify('Esse item não pode ser equipado.');return}
   if(((s.items||{})[id]||0)<1){notify('Você não possui esse item.');return}
   const slot=equipmentSlots[item.type].key;
-  s.equipped=s.equipped||{};s.skills=s.skills||{};s.skillPoints=Number.isFinite(s.skillPoints)?s.skillPoints:1;s.deathCooldownUntil=Number(s.deathCooldownUntil)||0;s.honor=Number(s.honor)||0;s.pvpWins=Number(s.pvpWins)||0;s.pvpLosses=Number(s.pvpLosses)||0;s.pvpStreak=Number(s.pvpStreak)||0;
+  s.equipped=s.equipped||{};s.skills=s.skills||{};s.skillPoints=Number.isFinite(s.skillPoints)?s.skillPoints:1;s.skillBranch=s.skillBranch||null;s.deathCooldownUntil=Number(s.deathCooldownUntil)||0;s.honor=Number(s.honor)||0;s.pvpWins=Number(s.pvpWins)||0;s.pvpLosses=Number(s.pvpLosses)||0;s.pvpStreak=Number(s.pvpStreak)||0;
   s.equipped[slot]=id;
   save();
   notify(item.name+' equipado! Seus atributos foram atualizados.');
